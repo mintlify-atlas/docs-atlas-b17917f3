@@ -1,0 +1,209 @@
+---
+title: "Configuration Management"
+description: "Manage business information, operating hours, and notification settings"
+---
+
+## Overview
+
+The Configuration page allows administrators to manage essential business settings including contact information, operating hours, and notification preferences. All settings are stored in localStorage for quick access.
+
+<Info>
+Access the configuration page through the admin sidebar: **Dashboard** → **Configuración**
+</Info>
+
+## Business Information
+
+Manage your café's contact details and public-facing information.
+
+### Available Fields
+
+The information form includes the following fields (all required):
+
+| Field | Description | Example |
+|-------|-------------|---------|
+| **Business Name** | Official café name | Lolo's Café |
+| **Email** | Contact email address | contact@loloscafe.com |
+| **Phone 1** | Primary phone number | (662) 123-4567 |
+| **Phone 2** | Secondary phone number | (662) 765-4321 |
+| **Address** | Physical location | Valle del Carrizo, Sonora |
+| **Website** | Website URL | https://loloscafe.com |
+| **Instagram** | Instagram handle | @loloscafe |
+| **Notes** | Additional information | Free delivery on orders over $300 |
+
+### Saving Information
+
+<Steps>
+  <Step title="Fill in the form fields">
+    Complete all required fields with accurate business information.
+  </Step>
+  
+  <Step title="Click Save">
+    Click the **Guardar** button to save changes.
+  </Step>
+  
+  <Step title="Confirm">
+    A toast notification will confirm the information was saved successfully.
+  </Step>
+</Steps>
+
+<Note>
+Information is stored in localStorage under the key `lolos_config_info` and is validated before saving.
+</Note>
+
+## Operating Hours
+
+Configure your café's weekly schedule with day-by-day opening and closing times.
+
+### Hours Management Features
+
+- **Toggle Days**: Enable or disable specific days
+- **Set Times**: Define opening and closing hours for each day
+- **Copy Monday Schedule**: Apply Monday's hours to the entire week
+- **Close All Days**: Quickly mark all days as closed
+
+### Managing Hours
+
+<Tabs>
+  <Tab title="Set Individual Days">
+    1. **Toggle the switch** for each day (checked = open, unchecked = closed)
+    2. **Set opening time** in the "Apertura" field
+    3. **Set closing time** in the "Cierre" field
+    4. Time inputs are disabled when a day is marked as closed
+  </Tab>
+  
+  <Tab title="Batch Operations">
+    **Copy Monday's Schedule**:
+    - Click **Copiar horario del Lunes** to apply Monday's hours to all days
+    - Useful for consistent weekday schedules
+    
+    **Close All Days**:
+    - Click **Cerrar todos los días** to mark all days as closed
+    - Useful for temporary closures or holiday planning
+  </Tab>
+</Tabs>
+
+### Default Schedule
+
+By default, the system initializes with:
+- **Monday-Saturday**: Open, 8:00 AM - 8:00 PM
+- **Sunday**: Closed
+
+```javascript
+// Hours data structure from configuration.js:106-111
+const datos = [
+  {
+    dia: "Lunes",
+    abierto: true,
+    apertura: "08:00",
+    cierre: "20:00"
+  },
+  // ... other days
+];
+```
+
+<Warning>
+Remember to save your changes by clicking the **Guardar** button in the Hours tab.
+</Warning>
+
+## Notification Settings
+
+Configure which admin alerts you want to receive.
+
+### Available Notifications
+
+Toggle these notification types on or off:
+
+<CardGroup cols={3}>
+  <Card title="Low Stock" icon="box">
+    Alerts when product inventory is running low
+  </Card>
+  <Card title="Expiring Promos" icon="tags">
+    Notifications when promotional periods are about to end
+  </Card>
+  <Card title="New Orders" icon="bell">
+    Real-time alerts for incoming customer orders
+  </Card>
+</CardGroup>
+
+### Configuration Code
+
+```javascript
+// Notification settings from configuration.js:117-124
+const payload = {
+  stockLow: document.getElementById("notif-stock").checked,
+  promosExpiring: document.getElementById("notif-promos").checked,
+  newOrders: document.getElementById("notif-orders").checked,
+};
+localStorage.setItem("lolos_config_alerts", JSON.stringify(payload));
+```
+
+## Storage Structure
+
+All configuration data is persisted in localStorage with the following keys:
+
+| Key | Content | Format |
+|-----|---------|--------|
+| `lolos_config_info` | Business information | JSON object |
+| `lolos_config_hours` | Operating hours for 7 days | JSON array |
+| `lolos_config_alerts` | Notification preferences | JSON object |
+
+## Form Validation
+
+The information form includes built-in validation:
+
+- **Required fields**: All fields must be filled before saving
+- **Email format**: Valid email format is enforced
+- **Phone format**: Standard phone number format is expected
+- **Visual feedback**: Bootstrap's `.was-validated` class shows validation errors
+
+```javascript
+// Validation logic from configuration.js:6-11
+if (!form.checkValidity()) {
+  form.classList.add("was-validated");
+  return;
+}
+```
+
+## Best Practices
+
+<Accordion title="Keep information up-to-date">
+Regularly review and update your business information, especially phone numbers and operating hours during holidays.
+</Accordion>
+
+<Accordion title="Test notification settings">
+After configuring notifications, verify that you receive alerts as expected during normal operations.
+</Accordion>
+
+<Accordion title="Use batch operations">
+When setting up a consistent weekly schedule, use the "Copy Monday schedule" feature to save time.
+</Accordion>
+
+<Accordion title="Document special closures">
+Use the Notes field to communicate temporary closures, holidays, or special events to your team.
+</Accordion>
+
+## Troubleshooting
+
+**Changes not saving?**
+- Ensure all required fields are filled
+- Check browser console for validation errors
+- Verify localStorage is enabled in your browser
+
+**Toast notification not appearing?**
+- Ensure Bootstrap is properly loaded
+- Check that the `#saveToast` element exists in the DOM
+
+**Hours not persisting?**
+- Confirm you clicked the Save button in the Hours tab
+- Check browser localStorage for the `lolos_config_hours` key
+
+## Related Documentation
+
+<CardGroup cols={2}>
+  <Card title="Admin Dashboard" href="/admin/dashboard">
+    View business metrics and performance
+  </Card>
+  <Card title="User Management" href="/admin/user-management">
+    Manage administrator and customer accounts
+  </Card>
+</CardGroup>

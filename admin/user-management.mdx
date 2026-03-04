@@ -1,0 +1,339 @@
+---
+title: "User Management"
+description: "Manage administrators and customer accounts"
+---
+
+## Overview
+
+The User Management page allows administrators to view, search, and manage both administrator and customer accounts. The system connects to a REST API to fetch, display, and delete user data.
+
+<Info>
+Access user management through the admin sidebar: **Dashboard** → **Usuarios**
+</Info>
+
+## User Categories
+
+The system manages two types of users:
+
+<CardGroup cols={2}>
+  <Card title="Administrators" icon="user-shield">
+    Internal staff with access to admin panel features
+  </Card>
+  <Card title="Customers" icon="user">
+    Registered customers who place orders through the platform
+  </Card>
+</CardGroup>
+
+## User Interface
+
+### Tab Navigation
+
+Switch between user types using the top navigation buttons:
+
+- **ADMINISTRADORES** - View and manage admin accounts
+- **CLIENTES** - View and manage customer accounts
+
+The active tab is highlighted and maintains state during your session.
+
+```javascript
+// Tab switching logic from users.js:121-135
+function setTab(tab) {
+  if (tab === currentTab) return;
+  currentTab = tab;
+  
+  [btnTabAdmins, btnTabClients].forEach((b) => {
+    b.classList.remove("active");
+    b.setAttribute("aria-selected", "false");
+  });
+  
+  const btn = currentTab === "admins" ? btnTabAdmins : btnTabClients;
+  btn.classList.add("active");
+  btn.setAttribute("aria-selected", "true");
+}
+```
+
+### User Table
+
+The table displays user information with the following columns:
+
+| Column | Description |
+|--------|-------------|
+| **Icon** | User avatar (person icon) |
+| **Usuario** | User's full name |
+| **Correo** | Email address |
+| **Estatus** | Active or Inactive status |
+| **Eliminar** | Delete action button (trash icon) |
+
+## Search Functionality
+
+Use the search bar to filter users in real-time:
+
+<Steps>
+  <Step title="Enter search query">
+    Type in the search input to filter by name, email, or phone number.
+  </Step>
+  
+  <Step title="View filtered results">
+    The table updates automatically as you type, showing only matching users.
+  </Step>
+  
+  <Step title="Clear search">
+    Delete text from the search bar to restore the full user list.
+  </Step>
+</Steps>
+
+```javascript
+// Real-time search from users.js:106-111
+searchInput.addEventListener("input", (e) => {
+  const filteredUsers = apiData.filter(user => {
+    return user.nameOf.toLowerCase().includes(e.target.value.toLowerCase())
+  })
+  renderUsersTable(filteredUsers)
+});
+```
+
+<Tip>
+The search is case-insensitive and searches across the `nameOf` field.
+</Tip>
+
+## API Integration
+
+### Base URL
+
+The system connects to a REST API hosted at:
+
+```javascript
+const BASE_URL = 'http://3.132.214.155:8080'
+```
+
+### Fetch Users Endpoint
+
+**GET** `/api/v1/users`
+
+Retrieves all users (both administrators and customers).
+
+```javascript
+// API fetch from users.js:28-41
+function fetchFromAPI() {
+  const url = `${BASE_URL}/api/v1/users`;
+  
+  fetch(url)
+    .then(response => response.json())
+    .then(data => {
+      apiData = data
+      renderUsersTable(data)
+    })
+    .catch(error => {
+      usersInfo.innerHTML = `<p>Error al cargar los usuarios.</p>`;
+      console.error(error);
+    });
+}
+```
+
+### Delete User Endpoint
+
+**DELETE** `/api/v1/users/delete-user/{id}`
+
+Deletes a specific user by ID.
+
+```javascript
+// Delete operation from users.js:153-175
+const url = `${BASE_URL}/api/v1/users/delete-user/${pendingDeleteId}`
+
+const response = await fetch(url, {
+  method: 'DELETE',
+  headers: { 'Content-Type': 'application/json' }
+})
+```
+
+## User Data Structure
+
+Users returned from the API follow this structure:
+
+```json
+{
+  "id": 1,
+  "nameOf": "Juan Pérez",
+  "email": "juan@example.com",
+  "available": true
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | number | Unique user identifier |
+| `nameOf` | string | Full name of the user |
+| `email` | string | User's email address |
+| `available` | boolean | Account status (true = Active, false = Inactive) |
+
+## Deleting Users
+
+<Warning>
+User deletion is permanent and cannot be undone. Always confirm before deleting.
+</Warning>
+
+### Deletion Workflow
+
+<Steps>
+  <Step title="Click delete button">
+    Click the trash icon in the **Eliminar** column for the user you want to remove.
+  </Step>
+  
+  <Step title="Confirm deletion">
+    A confirmation modal will appear. Review the action carefully.
+  </Step>
+  
+  <Step title="Complete deletion">
+    Click **Confirmar** in the modal to proceed with deletion.
+    
+    A success toast will appear: "Usuario eliminado correctamente"
+  </Step>
+  
+  <Step title="Table updates">
+    The table automatically refreshes to reflect the removal.
+  </Step>
+</Steps>
+
+### Delete Modal Implementation
+
+```javascript
+// Modal trigger from users.js:145-151
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".delete-action");
+  if (!btn) return;
+  
+  pendingDeleteId = Number(btn.getAttribute("data-id"));
+  deleteModal.show();
+});
+```
+
+## Toast Notifications
+
+The system provides feedback using Bootstrap toast notifications:
+
+```javascript
+// Toast function from users.js:178-188
+function showToast(message, type = 'success') {
+  const toastElement = document.querySelector("#dynamicToast")
+  const toastMessage = document.querySelector('#toastMessage');
+  
+  toastElement.className = `toast align-items-center border-0 text-bg-${type}`;
+  toastMessage.textContent = message;
+  
+  const toast = new bootstrap.Toast(toastElement);
+  toast.show();
+}
+```
+
+### Toast Types
+
+- **Success** (green): "Usuario eliminado correctamente"
+- **Danger** (red): "Hubo un error al realizar la acción, inténtalo más tarde"
+
+## Table Rendering
+
+The table dynamically renders based on the current tab and filtered data:
+
+<Tabs>
+  <Tab title="Empty State">
+    When no users exist:
+    ```html
+    <tr>
+      <td class="icon-col">No hay usuarios registrados.</td>
+    </tr>
+    ```
+  </Tab>
+  
+  <Tab title="Admin Row">
+    ```html
+    <tr>
+      <td class="icon-col"><span class="avatar"><i class="bi bi-person"></i></span></td>
+      <td>Juan Pérez</td>
+      <td>juan@example.com</td>
+      <td>Activo</td>
+      <td class="icon-col">
+        <button class="btn btn-link p-0 delete-action text-danger" data-id="1">
+          <i class="bi bi-trash3"></i>
+        </button>
+      </td>
+    </tr>
+    ```
+  </Tab>
+  
+  <Tab title="Customer Row">
+    Customer rows follow the same structure as admin rows, with the `data-entity` attribute set to "clients".
+  </Tab>
+</Tabs>
+
+## Error Handling
+
+The system includes error handling for API operations:
+
+**Fetch Error**:
+- Displays: "Error al cargar los usuarios."
+- Logs error to console
+
+**Delete Error**:
+- Shows toast: "Hubo un error al realizar la acción, inténtalo más tarde"
+- Logs error details to console
+- Maintains pendingDeleteId state until cleared
+
+```javascript
+catch (error) {
+  console.warn('Fetch error: ', error)
+  showToast('Hubo un error al realizar la acción, inténtalo más tarde', 'danger')
+} finally {
+  pendingDeleteId = null;
+}
+```
+
+## Best Practices
+
+<Accordion title="Verify before deleting">
+Always double-check the user's name and email before confirming deletion, as this action cannot be undone.
+</Accordion>
+
+<Accordion title="Use search for large lists">
+When managing many users, use the search bar to quickly find specific accounts instead of scrolling.
+</Accordion>
+
+<Accordion title="Monitor user status">
+Regularly review the "Estatus" column to identify inactive accounts that may need attention.
+</Accordion>
+
+<Accordion title="Keep API connection stable">
+Ensure the API endpoint is accessible and responding correctly. Monitor for fetch errors in the console.
+</Accordion>
+
+## Troubleshooting
+
+**Users not loading?**
+- Check that the API endpoint (`http://3.132.214.155:8080/api/v1/users`) is accessible
+- Verify network connection
+- Check browser console for CORS or fetch errors
+
+**Search not working?**
+- Ensure JavaScript is enabled
+- Verify the search input has the correct ID: `searchInput`
+- Check that user data has been loaded from the API
+
+**Delete button not responding?**
+- Confirm the delete modal exists in the DOM with ID `deleteModal`
+- Check that Bootstrap JavaScript is loaded
+- Verify the delete button has the `.delete-action` class
+
+**Table not updating after delete?**
+- Check network response for the DELETE request
+- Verify `fetchFromAPI()` is called after successful deletion
+- Look for error messages in the toast notification
+
+## Related Documentation
+
+<CardGroup cols={2}>
+  <Card title="Admin Dashboard" href="/admin/dashboard">
+    View user activity metrics and statistics
+  </Card>
+  <Card title="Configuration" href="/admin/configuration">
+    Manage business settings and notifications
+  </Card>
+</CardGroup>

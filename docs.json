@@ -75,7 +75,9 @@
             "pages": [
               "admin/dashboard",
               "admin/product-management",
-              "admin/order-management"
+              "admin/order-management",
+              "admin/configuration",
+              "admin/user-management"
             ]
           },
           {
