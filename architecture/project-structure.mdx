@@ -1,0 +1,395 @@
+---
+title: Project Structure
+description: Detailed directory structure and file organization of Lolo's Café
+---
+
+## Root Directory Overview
+
+The project follows a well-organized structure separating concerns between public assets, source code, and view templates:
+
+```
+lolos-cafe/
+├── index.html           # Main entry point
+├── README.md            # Project documentation
+├── .gitignore          # Git ignore rules
+├── public/             # Static assets
+├── src/                # Source code
+├── UI/                 # Customer-facing pages
+├── admin/              # Admin panel pages
+├── login/              # Authentication pages
+├── menu/               # Menu pages
+└── signup/             # Registration pages
+```
+
+## Source Code (`/src`)
+
+The `src/` directory contains all application logic, styles, and reusable components.
+
+### JavaScript Directory (`/src/js`)
+
+<Accordion title="Models (`/src/js/models`)">
+  Contains data model definitions using ES6 classes.
+  
+  **Files:**
+  - `Product.js` - Defines `Product`, `DrinkProduct`, and `DessertProduct` classes
+  
+  **Purpose:**
+  - Establish data structures for products
+  - Provide type safety through class constructors
+  - Enable inheritance for specialized product types
+  - Include metadata like creation timestamps and active status
+</Accordion>
+
+<Accordion title="Controllers (`/src/js/controllers`)">
+  Business logic orchestration and state management.
+  
+  **Files:**
+  - `productController.js` - Manages product CRUD operations
+  
+  **Responsibilities:**
+  - Create, read, update, delete products
+  - Maintain auto-incrementing IDs
+  - Coordinate with models and services
+  - Handle backward compatibility for data migrations
+  - Filter active/inactive products
+</Accordion>
+
+<Accordion title="Services (`/src/js/services`)">
+  Data persistence and external API integrations.
+  
+  **Files:**
+  - `productService.js` - Form data extraction and product processing
+  - `weatherService.js` - Weather API integration
+  
+  **Functions:**
+  - Extract form data for drinks and desserts
+  - Validate and process product information
+  - Fetch weather data for hero banner
+  - Convert files to base64 for image storage
+</Accordion>
+
+<Accordion title="Database (`/src/js/db`)">
+  Static data and mock database.
+  
+  **Files:**
+  - `db.js` - Static product catalog (700 lines)
+  
+  **Contents:**
+  - `drinksWithCoffee` - 17 coffee-based beverages
+  - `drinksWithoutCoffee` - 25 non-coffee drinks
+  - `desserts` - 12 dessert items
+  - `extras` - 10 add-on options
+  - `milks` - 7 milk alternatives
+  
+  Each item includes pricing, descriptions, images, and availability.
+</Accordion>
+
+<Accordion title="UI Modules (`/src/js/ui`)">
+  DOM manipulation and user interface logic.
+  
+  **Files:**
+  - `adminUI.js` (21KB) - Admin dashboard interface
+  - `productModalLoader.js` (12KB) - Product detail modal
+  - `cartManagerDesserts.js` (6.6KB) - Shopping cart management
+  - `menuProducts.js` (4.4KB) - Menu product display
+  - `checkoutDeliveryMethod.js` (2.1KB) - Delivery method selection
+  - `weatherHeroBannerUI.js` (2KB) - Weather widget UI
+  - `businessHours.js` (1.3KB) - Business hours display
+  - `checkoutHandler.js` (839B) - Checkout coordination
+  - `showCheckout.js` (451B) - Checkout visibility toggle
+  
+  **Responsibilities:**
+  - Render dynamic content
+  - Handle user interactions
+  - Update DOM based on state changes
+  - Manage modals and overlays
+</Accordion>
+
+<Accordion title="Validators (`/src/js/validators`)">
+  Input validation and authentication.
+  
+  **Files:**
+  - `validationContactDetails.js` (6KB) - Contact form validation
+  - `validationMenu.js` (4.5KB) - Product form validation
+  - `encriptLogin.js` (2.8KB) - Password encryption
+  - `validationLogin.js` (1.2KB) - Login validation
+  - `authenticationLogin.js` (1KB) - User authentication
+  
+  **Features:**
+  - Real-time input validation
+  - Error message display
+  - Format checking (email, phone, etc.)
+  - Password strength validation
+  - Authentication logic
+</Accordion>
+
+<Accordion title="Utilities (`/src/js/utils`)">
+  Shared helper functions.
+  
+  **Files:**
+  - `cartSync.js` (5KB) - Cart state synchronization
+  - `adminMenu.js` (3.2KB) - Admin navigation helpers
+  - `loadComponents.js` (1.1KB) - Component loader
+  - `currentDate.js` (903B) - Date formatting utilities
+  
+  **Functions:**
+  - Load HTML components into pages
+  - Synchronize cart across browser tabs
+  - Format dates and times
+  - Generate admin menu dynamically
+</Accordion>
+
+<Accordion title="Admin Scripts (`/src/js/admin`)">
+  Admin panel functionality.
+  
+  **Files:**
+  - `adminDashboard.js` - Dashboard overview and analytics
+  - `configuration.js` - Application settings
+  - `main.js` - Admin panel entry point
+  - `orders.js` - Order management
+  - `users.js` - User management
+  
+  **Features:**
+  - Product management interface
+  - Order tracking and status updates
+  - User role management
+  - Configuration settings
+</Accordion>
+
+### Styles Directory (`/src/styles`)
+
+Modular CSS architecture with clear separation of concerns:
+
+```
+src/styles/
+├── main.css                    # Main entry point
+├── base/
+│   ├── _variables.css         # CSS custom properties (colors, fonts)
+│   ├── _reset.css             # Browser normalization
+│   └── _global.css            # Global styles
+├── layout/
+│   ├── _header.css            # Header component
+│   └── _footer.css            # Footer component
+├── components/
+│   ├── _buttons.css           # Button variants
+│   ├── _forms.css             # Form elements
+│   ├── _utilities.css         # Utility classes
+│   └── _cards.css             # Card components (empty)
+└── pages/
+    ├── home.css               # Homepage styles
+    ├── menu.css               # Menu page
+    ├── menu-cards.css         # Product cards
+    ├── admin.css              # Admin dashboard
+    ├── admin-users.css        # User management
+    ├── admin-configuration.css # Settings
+    ├── admin-orders.css       # Order management
+    ├── shopping-cart.css      # Cart modal
+    ├── signup.css             # Registration
+    ├── faq.css               # FAQ page
+    ├── about-us.css          # About page
+    └── contact.css           # Contact page
+```
+
+**Import Order in `main.css`:**
+1. Variables and reset
+2. Global styles
+3. Layout components
+4. Reusable components
+5. Page-specific styles
+
+### Components Directory (`/src/components`)
+
+Reusable HTML component templates:
+
+<CardGroup cols={2}>
+  <Card title="header.html" icon="rectangle-code">
+    Navigation bar with logo, menu links, and cart icon (2.7KB)
+  </Card>
+  <Card title="footer.html" icon="rectangle-code">
+    Site footer with links, social media, and business info (2.2KB)
+  </Card>
+  <Card title="cart-modal.html" icon="rectangle-code">
+    Shopping cart overlay with checkout functionality (1.1KB)
+  </Card>
+  <Card title="sidebar-nav.html" icon="rectangle-code">
+    Mobile navigation sidebar (892B)
+  </Card>
+</CardGroup>
+
+**Loading Mechanism:**
+Components are loaded via `loadComponents.js` which:
+1. Fetches HTML content from component files
+2. Injects into designated placeholder elements
+3. Initializes event listeners after insertion
+
+## View Templates
+
+HTML pages organized by user type and functionality:
+
+### Customer Pages (`/UI`)
+
+Public-facing pages for customers:
+
+- `about-us.html` - Company information and story
+- `account.html` - User account management
+- `contact.html` - Contact form and information
+- `faqs.html` - Frequently asked questions
+- `menu.html` - Menu overview and navigation
+- `privacy-policy.html` - Privacy policy and terms
+- `template.html` - Page template for consistency
+
+### Menu Pages (`/menu`)
+
+Product browsing and selection:
+
+- `desserts.html` - Dessert catalog
+- `with-coffee.html` - Coffee-based drinks
+- `without-coffee.html` - Non-coffee beverages
+- `delivery-method.html` - Checkout and delivery options
+
+### Authentication Pages
+
+- `/login/login.html` - User login
+- `/signup/signup.html` - New user registration
+
+### Admin Pages (`/admin`)
+
+Management interface for staff:
+
+- `dashboard.html` - Admin overview and analytics
+- `products.html` - Product CRUD interface
+- `orders.html` - Order management
+- `users.html` - User administration
+- `configuration.html` - Application settings
+
+## Public Assets (`/public`)
+
+Static files served directly:
+
+<Accordion title="Images (`/public/images`)">
+  Organized by page and purpose:
+  
+  - `about-us/` - About page photos
+  - `account/` - User profile images
+  - `basic-menu/` - Menu item photos
+    - `with-coffee/` - Coffee drink images
+    - `without-coffee/` - Non-coffee drink images
+    - `desserts/` - Dessert photos
+  - `contact/` - Contact page visuals
+  - `delivery-method/` - Delivery option icons
+  - `faq-page/` - FAQ illustrations
+  - `hero-banner/` - Homepage hero images
+    - `icon-weather/` - Weather condition icons
+  - `index/` - Homepage images
+  - `login/` - Login page graphics
+  - `signup/` - Registration page images
+  
+  **Image Format:** WebP for optimization, PNG for icons
+</Accordion>
+
+<Accordion title="Icons (`/public/icons`)">
+  SVG and PNG icons for UI elements:
+  - Navigation icons
+  - Social media icons
+  - Action buttons
+  - Status indicators
+</Accordion>
+
+<Accordion title="Logos (`/public/logos`)">
+  Brand assets:
+  - Main logo (various sizes)
+  - Favicon
+  - Social media profile images
+</Accordion>
+
+## File Naming Conventions
+
+The project follows consistent naming patterns:
+
+### Directories
+- **kebab-case**: `admin-configuration`, `basic-menu`
+
+### HTML Files
+- **kebab-case**: `about-us.html`, `delivery-method.html`
+
+### JavaScript Files
+- **camelCase**: `productController.js`, `cartSync.js`
+- **Classes**: PascalCase within files (`ProductsController`, `DrinkProduct`)
+
+### CSS Files
+- **Modules**: Prefixed with underscore `_variables.css`, `_buttons.css`
+- **Pages**: No prefix `home.css`, `menu.css`
+
+### Images
+- **kebab-case**: `cheesecake-vasco.webp`, `hero-banner.webp`
+- **Descriptive names**: `affogato.webp`, `rol-de-canela.webp`
+
+## Configuration Files
+
+- `.gitignore` - Excludes node_modules, IDE files, and environment variables
+- `README.md` - Project overview, setup instructions, and collaboration guidelines
+
+## Development Workflow
+
+<Steps>
+  <Step title="Clone Repository">
+    ```bash
+    git clone https://github.com/Antonio-Amaro/proyecto-lolos-cafe.git
+    ```
+  </Step>
+  
+  <Step title="Create Feature Branch">
+    ```bash
+    git checkout -b feature/my-feature
+    ```
+  </Step>
+  
+  <Step title="Open with Live Server">
+    Use VS Code Live Server extension or similar tool
+  </Step>
+  
+  <Step title="Make Changes">
+    Edit files following naming conventions and architecture patterns
+  </Step>
+  
+  <Step title="Test Thoroughly">
+    Verify changes across different pages and screen sizes
+  </Step>
+  
+  <Step title="Submit Pull Request">
+    Push to GitHub and create PR for team review
+  </Step>
+</Steps>
+
+<Warning>
+  Direct pushes to `main` branch are prohibited. All changes must go through pull request review.
+</Warning>
+
+## Key Directories Summary
+
+| Directory | Purpose | Key Files |
+|-----------|---------|----------|
+| `/src/js/models` | Data structures | Product.js (3 classes) |
+| `/src/js/controllers` | Business logic | productController.js |
+| `/src/js/services` | Data & APIs | productService.js, weatherService.js |
+| `/src/js/db` | Static data | db.js (700 lines) |
+| `/src/js/ui` | DOM manipulation | 9 UI modules |
+| `/src/js/validators` | Input validation | 5 validator modules |
+| `/src/js/utils` | Helpers | 4 utility modules |
+| `/src/styles` | CSS modules | 20+ style files |
+| `/src/components` | HTML templates | 4 reusable components |
+| `/UI` | Customer pages | 7 HTML pages |
+| `/menu` | Menu pages | 4 HTML pages |
+| `/admin` | Admin pages | 5 HTML pages |
+| `/public` | Static assets | Images, icons, logos |
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Architecture Overview" icon="diagram-project" href="/architecture/overview">
+    Understanding the high-level architecture
+  </Card>
+  <Card title="Data Models" icon="database" href="/architecture/data-models">
+    Deep dive into data structures
+  </Card>
+</CardGroup>

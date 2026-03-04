@@ -1,0 +1,435 @@
+---
+title: Order Management
+description: How to view and manage customer orders in the admin panel
+---
+
+The order management system provides a kanban-style board to track and manage customer orders through their lifecycle from placement to completion.
+
+## Overview
+
+The order management interface is located at `/admin/orders.html` and displays orders in three status columns:
+
+<CardGroup cols={3}>
+  <Card title="Nuevos" icon="bell">
+    New orders awaiting preparation
+  </Card>
+  <Card title="En Preparación" icon="mug-hot">
+    Orders currently being prepared
+  </Card>
+  <Card title="Finalizados" icon="check-circle">
+    Completed orders ready for pickup
+  </Card>
+</CardGroup>
+
+## Order Board Layout
+
+Each status column displays:
+- **Section header**: Status name with order count badge
+- **Order rows**: Individual order cards with key information
+- **Empty state**: Message when no orders exist in that status
+
+### Order Row Information
+
+| Field | Description | Example |
+|-------|-------------|------|
+| **#** | Order number | #41223 |
+| **Cliente** | Customer name | Dafne Hernández |
+| **Artículos** | Number of items | 4 artículos |
+| **Hora** | Order time | 12:22 p.m. |
+| **Action** | Chevron icon | → |
+
+## Viewing Order Details
+
+<Steps>
+  <Step title="Click Order Row">
+    Click anywhere on an order row to open the detail modal
+  </Step>
+  <Step title="Review Order">
+    View customer name, order code, items, and total
+  </Step>
+  <Step title="Take Action">
+    Use status-specific action buttons at the bottom
+  </Step>
+</Steps>
+
+### Order Detail Modal
+
+The modal displays:
+
+```javascript
+// Order structure from orders.js:8-34
+{
+  id: 41223,
+  status: "new",
+  code: "#41223",
+  customer: "Dafne Hernández",
+  type: "Pedido para recolección / llevar",
+  placedAt: "12:22 p.m.",
+  items: [
+    {
+      name: "Latte Vainilla Francesa",
+      options: "Grande | Caliente | Leche deslactosada | Sin azúcar",
+      price: 75
+    },
+    {
+      name: "Caramel Macchiato",
+      options: "Mediano | Frío | Leche regular",
+      price: 60
+    }
+  ]
+}
+```
+
+#### Modal Header
+- Customer name (large)
+- Order code (small, muted)
+- Close button (×)
+
+#### Modal Body
+- Order type (e.g., "Pedido para recolección / llevar")
+- Placement time
+- Items table with:
+  - Product name
+  - Customization options
+  - Individual price
+- **Total**: Sum of all item prices
+
+## Order Status Workflow
+
+### New Orders → In Preparation
+
+When an order has **"new"** status:
+
+<Steps>
+  <Step title="Open Order">
+    Click the order row in the "Nuevos" column
+  </Step>
+  <Step title="Start Preparation">
+    Click **Iniciar preparación** button
+  </Step>
+  <Step title="Order Moves">
+    Order automatically moves to "En Preparación" column
+  </Step>
+</Steps>
+
+```javascript
+// From orders.js:286-294
+if (o.status === "new") {
+  odmActions.innerHTML = `
+    <button type="button" class="btn btn-outline-danger" id="btnOdmDelete">
+      <i class="bi bi-trash3 me-1"></i> Eliminar pedido
+    </button>
+    <button type="button" class="btn btn-dark" id="btnStartPrep">
+      Iniciar preparación
+    </button>
+  `;
+}
+```
+
+### In Preparation → Completed
+
+When an order has **"prep"** status:
+
+<Steps>
+  <Step title="Open Order">
+    Click the order in "En Preparación" column
+  </Step>
+  <Step title="Mark Complete">
+    Click **Marcar como Finalizado** button
+  </Step>
+  <Step title="Order Completes">
+    Order moves to "Finalizados" column
+  </Step>
+</Steps>
+
+```javascript
+// From orders.js:306-315
+if (o.status === "prep") {
+  odmActions.innerHTML = `
+    <button type="button" class="btn btn-outline-danger" id="btnOdmDelete">
+      <i class="bi bi-trash3 me-1"></i> Eliminar pedido
+    </button>
+    <button type="button" class="btn btn-outline-dark" id="btnGoBack">
+      Regresar a Nuevos
+    </button>
+    <button type="button" class="btn btn-dark" id="btnFinish">
+      Marcar como Finalizado
+    </button>
+  `;
+}
+```
+
+### Reverting Order Status
+
+You can move orders backward if needed:
+
+<Note>
+From "En Preparación", click **Regresar a Nuevos** to move the order back to the "Nuevos" column.
+</Note>
+
+## Searching Orders
+
+The search box filters orders in real-time across all fields:
+
+```javascript
+// From orders.js:149-159
+function matchesQuery(order, q) {
+  const inCode = (order.code || "").toLowerCase().includes(q);
+  const inCustomer = (order.customer || "").toLowerCase().includes(q);
+  const inItems = (order.items || []).some(
+    (it) =>
+      (it.name || "").toLowerCase().includes(q) ||
+      (it.options || "").toLowerCase().includes(q)
+  );
+  return inCode || inCustomer || inItems;
+}
+```
+
+### Searchable Fields
+
+<AccordionGroup>
+  <Accordion title="Order Code">
+    Search by order number (e.g., "41223" or "#41223")
+  </Accordion>
+  <Accordion title="Customer Name">
+    Search by customer name (e.g., "Dafne" or "Hernández")
+  </Accordion>
+  <Accordion title="Product Name">
+    Search by item name (e.g., "Latte" or "Macchiato")
+  </Accordion>
+  <Accordion title="Product Options">
+    Search by customizations (e.g., "deslactosada" or "grande")
+  </Accordion>
+</AccordionGroup>
+
+<Tip>
+Matching text is highlighted with a `<mark>` tag for easy identification.
+</Tip>
+
+## Deleting Orders
+
+<Warning>
+Deleting an order is **permanent** and cannot be undone. Use this action carefully.
+</Warning>
+
+<Steps>
+  <Step title="Open Order Detail">
+    Click the order you want to delete
+  </Step>
+  <Step title="Click Delete">
+    Click the **Eliminar pedido** button (trash icon)
+  </Step>
+  <Step title="Confirm Deletion">
+    Confirm the action: "¿Deseas eliminar este pedido?"
+  </Step>
+  <Step title="Order Removed">
+    The order is permanently removed from the system
+  </Step>
+</Steps>
+
+```javascript
+// From orders.js:350-360
+function confirmDelete(id) {
+  if (!confirm("¿Deseas eliminar este pedido?")) return;
+  const idx = ORDERS.findIndex((x) => x.id === id);
+  if (idx === -1) return;
+  ORDERS.splice(idx, 1);
+  saveOrders();
+  orderDetailModal.hide();
+  render();
+  feedback("Pedido eliminado.");
+}
+```
+
+<Note>
+The delete button is only available for "new" and "prep" status orders, not for completed orders.
+</Note>
+
+## Completed Orders
+
+Orders with **"done"** status are **read-only**:
+
+```javascript
+// From orders.js:333-336
+// done: just reading
+odmActions.innerHTML = `
+  <div class="text-muted">Pedido finalizado · Solo lectura</div>
+  <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+`;
+```
+
+You can:
+- View order details
+- Check order history
+- Reference customer information
+
+You cannot:
+- Modify the order
+- Delete the order
+- Change its status
+
+## Order Status Badges
+
+Each column displays a counter badge:
+
+```javascript
+// From orders.js:183-185
+countNew.textContent = countByStatus("new");
+countPrep.textContent = countByStatus("prep");
+countDone.textContent = countByStatus("done");
+```
+
+The badges update automatically when:
+- New orders arrive
+- Orders change status
+- Orders are deleted
+
+## Sample Orders Data
+
+The system includes seed data for demonstration:
+
+```javascript
+// Example order from orders.js:8-34
+{
+  id: 41223,
+  status: "new",
+  code: "#41223",
+  customer: "Dafne Hernández",
+  type: "Pedido para recolección / llevar",
+  placedAt: "12:22 p.m.",
+  items: [
+    {
+      name: "Latte Vainilla Francesa",
+      options: "Grande | Caliente | Leche deslactosada | Sin azúcar",
+      price: 75
+    },
+    {
+      name: "Caramel Macchiato",
+      options: "Mediano | Frío | Leche regular",
+      price: 60
+    },
+    {
+      name: "Moka",
+      options: "Grande | Caliente | Nata | Doble espresso",
+      price: 63
+    },
+    {
+      name: "Cheesecake Vasco",
+      options: "Rebanada",
+      price: 40
+    }
+  ]
+}
+```
+
+## Local Storage
+
+Orders are persisted in browser localStorage:
+
+```javascript
+// Storage key from orders.js:5
+const LS_KEY = "lolos_orders_board_v1";
+
+// Save orders
+localStorage.setItem(LS_KEY, JSON.stringify(ORDERS));
+
+// Load orders
+const raw = localStorage.getItem(LS_KEY);
+ORDERS = raw ? JSON.parse(raw) : SEED;
+```
+
+## Toast Notifications
+
+The system displays feedback messages after actions:
+
+| Action | Message |
+|--------|------|
+| Start preparation | "Pedido movido a preparación." |
+| Mark as finished | "Pedido finalizado." |
+| Return to new | "Pedido regresado a Nuevos." |
+| Delete order | "Pedido eliminado." |
+
+```javascript
+// From orders.js:362-365
+function feedback(msg) {
+  toastMsg.textContent = msg;
+  toast.show();
+}
+```
+
+## Order Item Details
+
+Each order item displays:
+
+### Product Name
+The main product title (e.g., "Latte Vainilla Francesa")
+
+### Customization Options
+A pipe-separated list of selections:
+- **Size**: Grande, Mediano, Chico
+- **Temperature**: Caliente, Frío, Frappé
+- **Milk type**: Leche regular, deslactosada, almendras, etc.
+- **Extras**: Sin azúcar, doble espresso, etc.
+
+### Price
+Formatted as Mexican Pesos (MXN):
+
+```javascript
+// From orders.js:143-144
+const mxn = (n) =>
+  n.toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+```
+
+## Empty State Message
+
+When a status column has no orders:
+
+```javascript
+// From orders.js:203-205
+function emptyTpl() {
+  return `<div class="text-center text-muted py-3">
+    Sin pedidos en esta sección
+  </div>`;
+}
+```
+
+## Best Practices
+
+<Check>Process new orders promptly to maintain customer satisfaction</Check>
+<Check>Use the search function to quickly locate specific orders</Check>
+<Check>Move orders to "En Preparación" as soon as work begins</Check>
+<Check>Mark orders as "Finalizados" when ready for customer pickup</Check>
+<Check>Only delete orders if they are duplicates or errors</Check>
+<Check>Review completed orders at end of day for reconciliation</Check>
+
+## Keyboard and Accessibility
+
+The order board is fully navigable:
+- Click any order row to open details
+- Use search with keyboard input
+- Modal can be closed with ESC key or close button
+- All buttons are keyboard accessible
+
+## Related Files
+
+| File | Purpose |
+|------|--------|
+| `/admin/orders.html` | Order management UI |
+| `/src/js/admin/orders.js` | Order board logic and state management |
+
+## Order Lifecycle Summary
+
+```mermaid
+graph LR
+    A[New Order] --> B[Start Preparation]
+    B --> C[In Preparation]
+    C --> D[Mark as Finished]
+    D --> E[Completed]
+    C -.Revert.-> A
+    A -.Delete.-> F[Deleted]
+    C -.Delete.-> F
+```
+
+<Note>
+Completed orders cannot be reverted or deleted through the UI.
+</Note>

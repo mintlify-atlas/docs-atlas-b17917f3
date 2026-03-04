@@ -1,0 +1,313 @@
+---
+title: Weather Integration
+description: Documentation of the weather API integration and dynamic hero banner personalization
+icon: "cloud-sun"
+---
+
+Lolo's Café uses real-time weather data to personalize the hero banner, creating a contextual experience based on current temperature conditions. The system integrates with the Open-Meteo API to fetch weather data for the café's location.
+
+## Weather Service Architecture
+
+The weather integration consists of two main components:
+
+<CardGroup cols={2}>
+  <Card title="Weather Service" icon="gear">
+    Fetches weather data from Open-Meteo API
+    
+    `~/workspace/source/src/js/services/weatherService.js`
+  </Card>
+  <Card title="Hero Banner UI" icon="image">
+    Updates hero content based on temperature
+    
+    `~/workspace/source/src/js/ui/weatherHeroBannerUI.js`
+  </Card>
+</CardGroup>
+
+## Café Location Configuration
+
+The system uses fixed coordinates for Lolo's Café location:
+
+```javascript ~/workspace/source/src/js/services/weatherService.js
+const cafeLocation = {
+  latitude: 26.268723209022,
+  longitude: -109.04000175228389
+};
+```
+
+<Info>
+  These coordinates point to the actual café location and are used to fetch relevant weather data. The coordinates remain constant as this is a fixed business location.
+</Info>
+
+## Weather Data Fetching
+
+The service uses the Open-Meteo API to retrieve current weather conditions:
+
+```javascript ~/workspace/source/src/js/services/weatherService.js
+export async function fetchWeatherData() {
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${cafeLocation.latitude}&longitude=${cafeLocation.longitude}&current_weather=true&timezone=auto`;
+    
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`API error: ${response.status}`);
+
+    const data = await response.json();
+    
+    return {
+      temperature: data.current_weather.temperature,
+      windSpeed: data.current_weather.windspeed,
+      weatherCode: data.current_weather.weathercode,
+      timezone: data.timezone
+    };
+  } catch (error) {
+    console.error("WeatherService Error:", error);
+    return {
+      temperature: null,
+      windSpeed: null,
+      weatherCode: null,
+      timezone: null,
+      error: error.message
+    };
+  }
+}
+```
+
+### API Response Structure
+
+<Tabs>
+  <Tab title="Success Response">
+    ```javascript
+    {
+      temperature: 24.5,      // Celsius
+      windSpeed: 12.3,        // km/h
+      weatherCode: 0,         // WMO weather code
+      timezone: "America/Hermosillo"
+    }
+    ```
+  </Tab>
+  <Tab title="Error Response">
+    ```javascript
+    {
+      temperature: null,
+      windSpeed: null,
+      weatherCode: null,
+      timezone: null,
+      error: "API error: 500"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Temperature-Based Personalization
+
+The hero banner adapts based on three temperature ranges:
+
+<AccordionGroup>
+  <Accordion title="Cold Weather (< 12°C)">
+    **Visual Theme**: Warm and cozy
+    
+    ```javascript
+    if (temperature < 12) {
+      iconElement.src = "/public/images/hero-banner/icon-weather/cold.png";
+      heroImage.src = "/public/images/hero-banner/lolos-banner-cold.webp";
+      heroTitle.textContent = "Un abrazo en cada sorbo";
+      heroText.textContent = "Cafés y bebidas calientes pensadas para reconfortar, entrar en calor y acompañar los días fríos.";
+    }
+    ```
+    
+    **Message Focus**: Hot drinks, warmth, comfort
+    
+    **Icon**: Cold weather icon
+    
+    **Banner**: Steaming hot beverages imagery
+  </Accordion>
+  
+  <Accordion title="Mild Weather (12°C - 24°C)">
+    **Visual Theme**: Versatile options
+    
+    ```javascript
+    else if (temperature >= 12 && temperature < 25) {
+      iconElement.src = "/public/images/hero-banner/icon-weather/cloudy.png";
+      heroImage.src = "/public/images/hero-banner/lolos-banner-temp.webp";
+      heroTitle.textContent = "Todo tipo de bebida para tu mood";
+      heroText.textContent = "Siente el clima perfecto mientras disfrutas de nuestra selección de bebidas calientes y refrescantes.";
+    }
+    ```
+    
+    **Message Focus**: Both hot and cold options
+    
+    **Icon**: Cloudy/temperate icon
+    
+    **Banner**: Mixed beverage selection
+  </Accordion>
+  
+  <Accordion title="Hot Weather (≥ 25°C)">
+    **Visual Theme**: Cool and refreshing
+    
+    ```javascript
+    else {
+      iconElement.src = "/public/images/hero-banner/icon-weather/sun.png";
+      heroImage.src = "/public/images/hero-banner/lolos-banner-sun.webp";
+      heroTitle.textContent = "El plan perfecto para los días de calor";
+      heroText.textContent = "Frappés y bebidas a las rocas pensadas para refrescarte al instante y acompañar cualquier momento del día.";
+    }
+    ```
+    
+    **Message Focus**: Frappés, iced drinks, refreshment
+    
+    **Icon**: Sun icon
+    
+    **Banner**: Cold beverages imagery
+  </Accordion>
+</AccordionGroup>
+
+## Temperature Ranges Summary
+
+| Temperature | Theme | Icon | Title | Drink Focus |
+|------------|-------|------|-------|-------------|
+| < 12°C | Cold | ❄️ Cold | "Un abrazo en cada sorbo" | Hot drinks |
+| 12-24°C | Mild | ☁️ Cloudy | "Todo tipo de bebida para tu mood" | Hot & cold |
+| ≥ 25°C | Hot | ☀️ Sun | "El plan perfecto para los días de calor" | Cold drinks |
+
+## Hero Banner Update Logic
+
+```javascript ~/workspace/source/src/js/ui/weatherHeroBannerUI.js
+function updateHeroByTemperature(temperature) {
+  const tempElement = document.getElementById("weather-temp");
+  const iconElement = document.getElementById("weather-icon");
+  const heroImage = document.getElementById("hero-image");
+  const heroTitle = document.getElementById("hero-title");
+  const heroText = document.getElementById("hero-text");
+
+  tempElement.textContent = `${Math.round(temperature)}°C`;
+
+  // Temperature-based conditional logic
+  // Updates all hero elements based on current temperature
+}
+```
+
+### Updated Hero Elements
+
+<CardGroup cols={2}>
+  <Card title="Temperature Display" icon="temperature-half">
+    Shows current temperature in Celsius (rounded)
+  </Card>
+  <Card title="Weather Icon" icon="icons">
+    Cold, cloudy, or sun icon based on temp
+  </Card>
+  <Card title="Hero Image" icon="image">
+    Large banner image matching weather theme
+  </Card>
+  <Card title="Title & Description" icon="text">
+    Marketing copy tailored to temperature
+  </Card>
+</CardGroup>
+
+## Initialization Flow
+
+The weather integration initializes when the DOM loads:
+
+```javascript ~/workspace/source/src/js/ui/weatherHeroBannerUI.js
+async function initHeroWeather() {
+  try {
+    const weather = await getWeather();
+    console.log("Clima recibido:", weather); 
+    if (weather.temperature == null) return;
+    updateHeroByTemperature(weather.temperature);
+  } catch (error) {
+    console.error("Error actualizando hero:", error);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", initHeroWeather);
+```
+
+<Steps>
+  <Step title="DOM Ready">
+    `DOMContentLoaded` event fires
+  </Step>
+  <Step title="Fetch Weather">
+    Call `getWeather()` to retrieve current conditions
+  </Step>
+  <Step title="Validate Data">
+    Check if temperature data is available
+  </Step>
+  <Step title="Update UI">
+    Call `updateHeroByTemperature()` with current temp
+  </Step>
+</Steps>
+
+## Error Handling
+
+The system gracefully handles API failures:
+
+```javascript
+export async function getWeather() {
+  try {
+    return await fetchWeatherData();
+  } catch (error) {
+    console.error("Weather Service Error:", error);
+    
+    return {
+      temperature: null,
+      windSpeed: null,
+      weatherCode: null,
+      timezone: null,
+      error: error.message
+    };
+  }
+}
+```
+
+<Warning>
+  If weather data fails to load, the hero banner will **not update** and will display the default content. The error is logged to console but doesn't break the page.
+</Warning>
+
+## Weather API Details
+
+### Open-Meteo API
+
+**Endpoint**: `https://api.open-meteo.com/v1/forecast`
+
+**Parameters**:
+- `latitude`: Café latitude coordinate
+- `longitude`: Café longitude coordinate
+- `current_weather=true`: Request current conditions
+- `timezone=auto`: Automatic timezone detection
+
+**Benefits**:
+<CardGroup cols={2}>
+  <Card title="Free API" icon="dollar-sign">
+    No API key required
+  </Card>
+  <Card title="No Rate Limits" icon="infinity">
+    Unlimited requests for non-commercial use
+  </Card>
+  <Card title="Real-time Data" icon="clock">
+    Up-to-date weather conditions
+  </Card>
+  <Card title="Global Coverage" icon="globe">
+    Works worldwide
+  </Card>
+</CardGroup>
+
+## Testing Different Weather Conditions
+
+Developers can test different weather scenarios by temporarily changing the coordinates:
+
+```javascript
+// Warm weather testing (Singapore)
+// latitude: 1.3521,
+// longitude: 103.81
+
+// Cold weather testing (Reykjavik, Iceland)
+// latitude: 64.1355,
+// longitude: -21.8954
+
+// Production (Lolo's Café)
+latitude: 26.268723209022,
+longitude: -109.04000175228389
+```
+
+<Note>
+  The commented-out coordinates in the source code are testing locations for warm and cold weather scenarios.
+</Note>

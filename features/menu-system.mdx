@@ -1,0 +1,207 @@
+---
+title: Menu Catalog System
+description: Complete documentation of the menu system including drinks and desserts catalog
+icon: "utensils"
+---
+
+The Lolo's Café menu system is divided into two main categories: drinks (with and without coffee) and desserts. Products are stored in a centralized database and dynamically rendered on the menu pages.
+
+## Menu Categories
+
+The application organizes products into three distinct categories:
+
+<CardGroup cols={3}>
+  <Card title="Drinks with Coffee" icon="mug-hot">
+    17 specialty coffee beverages including lattes, espresso drinks, and seasonal favorites
+  </Card>
+  <Card title="Drinks without Coffee" icon="glass-water">
+    25 refreshing alternatives including chai, matcha, sodas, and frappés
+  </Card>
+  <Card title="Desserts" icon="cake-candles">
+    12 homemade desserts available by slice or whole
+  </Card>
+</CardGroup>
+
+## Product Data Structure
+
+### Drink Products
+
+Drinks use a temperature-based pricing model where prices vary by size and preparation method:
+
+```javascript
+{
+  id: 7,
+  name: "Latte Regular",
+  priceByTemperature: {
+    hot: { ch: "45.00", md: "50.00", lg: "60.00" },
+    rocks: { ch: "45.00", md: "50.00", lg: "60.00" },
+    frappe: { md: "65.00", lg: "75.00" }
+  },
+  description: "Ideal para quienes buscan una bebida suave y cremosa con un toque de sabor intenso.",
+  image: "/public/images/basic-menu/with-coffee/latte.webp",
+  badge: "Nuevo"
+}
+```
+
+**Temperature Options:**
+- `hot` - Hot drinks
+- `rocks` - Served on the rocks (iced)
+- `frappe` - Blended frappé
+
+**Size Options:**
+- `ch` - Chico (14 oz.)
+- `md` - Mediano (16 oz.)
+- `lg` - Grande (20 oz.)
+
+### Dessert Products
+
+Desserts use a simpler size-based pricing model:
+
+```javascript
+{
+  id: 12,
+  name: "Tres Leches",
+  priceBySize: { 
+    slice: "65.00", 
+    full: "105.00" 
+  },
+  description: "Clásico irresistible, suave y profundamente bañado en nuestra mezcla secreta.",
+  image: "/public/images/basic-menu/desserts/tresleches.webp",
+  badge: "Nuevo"
+}
+```
+
+## Product Classes
+
+The application uses ES6 classes to model products:
+
+<Tabs>
+  <Tab title="Base Product">
+    ```javascript
+    export class Product {
+      constructor(id, title, description, image, isActive = true) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.image = image;
+        this.isActive = isActive;
+        this.createdAt = new Date().toISOString();
+        this.type = "product";
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="DrinkProduct">
+    ```javascript
+    export class DrinkProduct extends Product {
+      constructor(id, title, description, image, isActive, 
+                  section, sizes, temperatures, milks, extras, 
+                  isPromo = false) {
+        super(id, title, description, image, isActive);
+        this.section = section;
+        this.sizes = sizes || {};
+        this.temperatures = temperatures || [];
+        this.milks = milks || [];
+        this.extras = extras || [];
+        this.isPromo = isPromo;
+        this.type = "drink";
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="DessertProduct">
+    ```javascript
+    export class DessertProduct extends Product {
+      constructor(id, title, description, image, isActive, 
+                  price, isPromo = false, category = "Postres", 
+                  slicePrice = 0) {
+        super(id, title, description, image, isActive);
+        this.price = price || 0;
+        this.isPromo = isPromo;
+        this.category = category;
+        this.slicePrice = slicePrice || 0;
+        this.type = "dessert";
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Menu Rendering
+
+The menu is dynamically rendered from the database arrays:
+
+```javascript ~/workspace/source/src/js/ui/menuProducts.js
+import { desserts, drinksWithCoffee, drinksWithoutCoffee } from "../db/db.js";
+
+function renderMenu() {
+  let products
+  const typeOfProducts = document.querySelector("[data-category]").getAttribute('data-category')
+
+  if (typeOfProducts === "with-coffee") {
+    products = drinksWithCoffee
+  } else if (typeOfProducts === "without-coffee") {
+    products = drinksWithoutCoffee
+  } else {
+    products = desserts
+  }
+
+  const contenedor = document.getElementById('products-container');
+  // Render product cards...
+}
+```
+
+## Popular Menu Items
+
+<AccordionGroup>
+  <Accordion title="Specialty Lattes (8 Varieties)">
+    - **Latte Regular** - $45-$75 - Classic creamy latte
+    - **Latte Avellana** - $55-$85 - Hazelnut-flavored latte
+    - **Latte Caramelo Machiatto** - $55-$85 - Caramel macchiato
+    - **Latte Moka** - $55-$85 - Mocha latte
+    - **Latte Vainilla** - $55-$85 - Vanilla latte
+    - **Latte Tres Leches** - $55-$85 - Tres leches flavor
+    - **Latte Miel Canela** - $55-$85 - Honey cinnamon
+    - **Latte Coco** - $55-$85 - Coconut latte
+  </Accordion>
+  
+  <Accordion title="Signature Drinks">
+    - **Dirty Chai** - $70-$110 - Chai with espresso shot
+    - **Affogato** - $60 - Ice cream with espresso (small only)
+    - **Coldbrew** - $60-$70 - Cold brewed coffee
+    - **Matcha** - $65-$90 - Traditional Japanese green tea
+    - **Ferrero** - $90-$100 - Hazelnut chocolate frappé
+  </Accordion>
+  
+  <Accordion title="Sodas & Refreshers">
+    - **Soda Fresa** - $75 (large) - Strawberry soda
+    - **Soda Kiwi** - $75 (large) - Kiwi soda
+    - **Soda Lavanda** - $75 (large) - Lavender soda
+    - **Arándano Tónico** - $75 - Cranberry tonic
+    - **Pica Fresa** - $80-$90 - Spicy strawberry
+  </Accordion>
+  
+  <Accordion title="Desserts">
+    - **Tres Leches** - $65/$105 - Classic tres leches cake
+    - **Cheesecake Vasco** - $75/$105 - Basque cheesecake
+    - **Pay Lotus** - $75/$105 - Lotus cookie pie
+    - **Chocoflan** - $65/$105 - Chocolate flan combo
+    - **Pastel de Zanahoria** - $65/$105 - Carrot cake
+  </Accordion>
+</AccordionGroup>
+
+## Database Exports
+
+All menu data is exported from the centralized database:
+
+```javascript ~/workspace/source/src/js/db/db.js
+export const drinksWithCoffee = [ /* 17 items */ ]
+export const drinksWithoutCoffee = [ /* 25 items */ ]
+export const desserts = [ /* 12 items */ ]
+export const extras = [ /* 10 items */ ]
+export const milks = [ /* 7 items */ ]
+```
+
+<Note>
+  All products include a `badge` property (typically "Nuevo") that displays a badge on the product card in the UI.
+</Note>

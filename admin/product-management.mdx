@@ -1,0 +1,345 @@
+---
+title: Product Management
+description: How to add, edit, and delete products through the admin panel
+---
+
+The product management interface allows you to control your café's menu, including drinks, desserts, and promotional items.
+
+## Overview
+
+Product management is accessible at `/admin/products.html` and provides a visual grid interface for managing your entire menu catalog.
+
+### Product Categories
+
+Products are organized into five main categories:
+
+<CardGroup cols={3}>
+  <Card title="Con Café" icon="mug-hot">
+    Coffee-based beverages
+  </Card>
+  <Card title="Sin Café" icon="glass-water">
+    Non-coffee drinks
+  </Card>
+  <Card title="Postres" icon="cake-candles">
+    Desserts and pastries
+  </Card>
+  <Card title="Extras" icon="plus">
+    Add-ons and extras
+  </Card>
+  <Card title="Promociones" icon="tag">
+    Promotional items
+  </Card>
+</CardGroup>
+
+## Adding a New Product
+
+<Steps>
+  <Step title="Click the Add Button">
+    Click the **AGREGAR +** button in the top right of the product section
+  </Step>
+  <Step title="Upload Product Image">
+    Drag and drop an image or click to select a JPG or PNG file
+  </Step>
+  <Step title="Fill in Product Details">
+    Complete all required fields for the product
+  </Step>
+  <Step title="Configure Options">
+    Select temperatures, sizes, milk types, and extras
+  </Step>
+  <Step title="Save Product">
+    Click **Agregar producto** to save
+  </Step>
+</Steps>
+
+## Product Form Fields
+
+### Basic Information
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| **Foto** | Image | Yes | Product photo (JPG or PNG) |
+| **Nombre** | Text | Yes | Product name (e.g., "Capuchino") |
+| **Descripción** | Textarea | Yes | Brief description of ingredients |
+| **Marcar como PROMO** | Checkbox | No | Display promotional badge |
+| **Producto activo** | Checkbox | Yes | Enable/disable product visibility |
+
+### Product Type
+
+Select the type of product:
+
+```javascript
+// Product type options
+{
+  "drink": "Bebida",
+  "dessert": "Postre"
+}
+```
+
+### Section Assignment
+
+For drinks, choose the menu section:
+- Con café
+- Sin café
+- Postres
+
+## Product Configuration Options
+
+### Temperature Options
+
+For beverages, select available temperatures:
+
+<AccordionGroup>
+  <Accordion title="Caliente">
+    Hot beverages served at standard hot temperature
+  </Accordion>
+  <Accordion title="A las rocas">
+    Iced beverages served over ice
+  </Accordion>
+  <Accordion title="Frappé">
+    Blended frozen beverages
+  </Accordion>
+</AccordionGroup>
+
+```html
+<!-- Temperature checkboxes -->
+<input type="checkbox" name="temperatures[]" value="Caliente" checked>
+<input type="checkbox" name="temperatures[]" value="A las rocas">
+<input type="checkbox" name="temperatures[]" value="Frappé">
+```
+
+### Size and Pricing
+
+Define prices for each available size:
+
+| Size | Label | Input Field |
+|------|-------|-------------|
+| **CH** | Small (Chico) | `price-ch` |
+| **M** | Medium (Mediano) | `price-m` |
+| **G** | Large (Grande) | `price-g` |
+
+<Note>
+Check the size box to enable the price input field for that size.
+</Note>
+
+```javascript
+// Size pricing example
+{
+  "CH": 45.00,
+  "M": 55.00,
+  "G": 65.00
+}
+```
+
+### Milk Types
+
+Select available milk options for coffee beverages:
+
+- **Regular**: Standard whole milk
+- **Deslactosada**: Lactose-free milk
+- **Light**: Low-fat milk
+- **Almendras**: Almond milk
+- **Soya**: Soy milk
+- **Coco**: Coconut milk
+
+```html
+<!-- Milk type options -->
+<input type="checkbox" name="milks[]" value="Regular" checked>
+<input type="checkbox" name="milks[]" value="Deslactosada">
+<input type="checkbox" name="milks[]" value="Light">
+<input type="checkbox" name="milks[]" value="Almendras">
+<input type="checkbox" name="milks[]" value="Soya">
+<input type="checkbox" name="milks[]" value="Coco">
+```
+
+### Extras and Add-ons
+
+Available extra options:
+
+- **Sin extras**: No additional add-ons
+- **Shot de espresso**: Extra espresso shot
+- **Shot de jarabe**: Flavored syrup shot
+- **Tapioca**: Tapioca pearls
+- **Nieve de vainilla**: Vanilla ice cream
+- **Foam**: Milk foam topping
+- **Cheese foam**: Cheese foam topping
+
+## Editing Products
+
+<Steps>
+  <Step title="Locate Product">
+    Navigate to the appropriate category tab
+  </Step>
+  <Step title="Click Product Card">
+    Click on the product card or the **Editar** button
+  </Step>
+  <Step title="Modify Fields">
+    Update any product information in the modal
+  </Step>
+  <Step title="Update Product">
+    Click **Actualizar producto** to save changes
+  </Step>
+</Steps>
+
+### Product Card Actions
+
+Each product card displays three action buttons:
+
+```javascript
+// Product actions from main.js
+{
+  "Editar": "Opens edit modal with product data",
+  "Desactivar/Activar": "Toggle product visibility",
+  "Eliminar": "Delete product permanently"
+}
+```
+
+## Managing Product Status
+
+Products can be in two states:
+
+<CodeGroup>
+```javascript Active Product
+{
+  "isActive": true,
+  "opacity": "1",
+  "buttonText": "Desactivar"
+}
+```
+
+```javascript Inactive Product
+{
+  "isActive": false,
+  "opacity": "0.6",
+  "buttonText": "Activar"
+}
+```
+</CodeGroup>
+
+Inactive products:
+- Appear with 60% opacity
+- Remain in the database
+- Are hidden from customer-facing menus
+- Can be reactivated at any time
+
+## Deleting Products
+
+<Warning>
+Deleting a product is **permanent** and cannot be undone. The system will prompt for confirmation.
+</Warning>
+
+<Steps>
+  <Step title="Click Delete Button">
+    Click the **Eliminar** button on the product card
+  </Step>
+  <Step title="Confirm Deletion">
+    Confirm the action in the dialog: "¿Eliminar '[Product Name]'? Esta acción no se puede deshacer."
+  </Step>
+  <Step title="Product Removed">
+    The product is permanently removed from the database
+  </Step>
+</Steps>
+
+```javascript
+// Delete confirmation from main.js:260
+if (confirm(`¿Eliminar "${product.title}"? Esta acción no se puede deshacer.`)) {
+  controller.deleteProduct(product.id);
+  filterProductsByCategory(activeCategory);
+}
+```
+
+## Image Upload
+
+The product form includes a drag-and-drop image uploader:
+
+<Steps>
+  <Step title="Drag or Click">
+    Drag an image onto the dropzone or click **Seleccionar imagen**
+  </Step>
+  <Step title="Preview Image">
+    The image preview appears immediately
+  </Step>
+  <Step title="Change or Remove">
+    Use **Cambiar imagen** or **Quitar** buttons to modify
+  </Step>
+</Steps>
+
+### Supported Formats
+
+- **JPG**: JPEG images
+- **PNG**: PNG images with transparency support
+
+<Note>
+Images are displayed at 180px height with object-fit cover for consistent card layouts.
+</Note>
+
+## Product Controller
+
+The product management system uses the `ProductsController` class:
+
+```javascript
+// From main.js:17-18
+controller = new ProductsController();
+controller.loadFromStorage();
+```
+
+### Key Methods
+
+| Method | Description | Location |
+|--------|-------------|----------|
+| `loadFromStorage()` | Load products from localStorage | main.js:18 |
+| `toggleActive(id)` | Toggle product active status | main.js:246 |
+| `deleteProduct(id)` | Delete product by ID | main.js:261 |
+| `addProduct()` | Add new product | productController.js |
+| `updateProduct()` | Update existing product | productController.js |
+
+## Searching Products
+
+Use the search bar to filter products:
+
+```html
+<input type="text" class="form-control" 
+       placeholder="Producto" 
+       aria-label="Buscar producto">
+```
+
+The search filters products in real-time as you type.
+
+## Export Menu PDF
+
+Click the **GENERAR MENÚ PDF** button to export the current menu as a PDF document for printing or distribution.
+
+## Empty State
+
+When a category has no products:
+
+```javascript
+// From main.js:317-327
+function showEmptyState(category, container) {
+  emptyCol.innerHTML = `
+    <div class="mb-3">
+      <i class="bi bi-emoji-frown fs-1 text-muted"></i>
+    </div>
+    <h5 class="text-muted mb-2">No hay productos en ${category}</h5>
+    <p class="text-muted">Haz clic en "AGREGAR +" para agregar un nuevo producto</p>
+  `;
+}
+```
+
+## Best Practices
+
+<Check>Use clear, high-quality product images</Check>
+<Check>Write descriptive product names and descriptions</Check>
+<Check>Set competitive prices for each size</Check>
+<Check>Deactivate seasonal items instead of deleting them</Check>
+<Check>Regularly review and update product information</Check>
+<Check>Use the PROMO badge for special offers</Check>
+
+## Related Files
+
+| File | Purpose |
+|------|--------|
+| `/admin/products.html` | Product management UI |
+| `/src/js/admin/main.js` | Product form logic |
+| `/src/js/controllers/productController.js` | Product CRUD operations |
+| `/src/js/services/productService.js` | Form submission handling |
+| `/src/js/ui/adminUI.js` | UI initialization and helpers |

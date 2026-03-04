@@ -1,0 +1,673 @@
+---
+title: Data Models
+description: Documentation of Product, DrinkProduct, and DessertProduct classes with code examples
+---
+
+## Overview
+
+Lolo's Café uses an object-oriented approach to data modeling with ES6 classes. The model layer defines three primary classes that represent products in the café's catalog:
+
+1. **Product** - Base class for all products
+2. **DrinkProduct** - Extended class for beverages
+3. **DessertProduct** - Extended class for desserts
+
+These models are defined in `/src/js/models/Product.js` and follow a class inheritance pattern.
+
+## Class Hierarchy
+
+```mermaid
+classDiagram
+    Product <|-- DrinkProduct
+    Product <|-- DessertProduct
+    
+    class Product {
+        +Number id
+        +String title
+        +String description
+        +String image
+        +Boolean isActive
+        +String createdAt
+        +String type
+    }
+    
+    class DrinkProduct {
+        +String section
+        +Object sizes
+        +Array temperatures
+        +Array milks
+        +Array extras
+        +Boolean isPromo
+    }
+    
+    class DessertProduct {
+        +Number price
+        +Number slicePrice
+        +Boolean isPromo
+        +String category
+    }
+```
+
+## Product Class (Base)
+
+The `Product` class serves as the foundation for all product types, defining common properties shared across drinks and desserts.
+
+### Class Definition
+
+```javascript
+export class Product {
+  constructor(id, title, description, image, isActive = true) {
+    this.id = id;
+    this.title = title;
+    this.description = description;
+    this.image = image;
+    this.isActive = isActive;
+    this.createdAt = new Date().toISOString();
+    this.type = "product"; // By default
+  }
+}
+```
+
+### Properties
+
+<Accordion title="id: Number">
+  **Type:** `Number`  
+  **Required:** Yes  
+  **Description:** Unique identifier for the product
+  
+  Auto-incremented by `ProductsController` when creating new products. Used as primary key for updates and deletions.
+  
+  **Example:** `42`
+</Accordion>
+
+<Accordion title="title: String">
+  **Type:** `String`  
+  **Required:** Yes  
+  **Description:** Display name of the product
+  
+  Shown in menus, cards, and product details. Should be concise and descriptive.
+  
+  **Example:** `"Latte Caramelo Machiatto"`
+</Accordion>
+
+<Accordion title="description: String">
+  **Type:** `String`  
+  **Required:** Yes  
+  **Description:** Marketing description of the product
+  
+  Displayed on product cards and detail modals. Helps customers understand what makes the product special.
+  
+  **Example:** `"Ideal para quienes buscan una bebida suave y cremosa con un toque de sabor intenso y caramelo."`
+</Accordion>
+
+<Accordion title="image: String">
+  **Type:** `String`  
+  **Required:** Yes  
+  **Description:** Path to product image or base64 data URL
+  
+  Can be either:
+  - Relative path: `/public/images/basic-menu/with-coffee/latte.webp`
+  - Base64 data URL: `data:image/webp;base64,UklGRiQAAABXRUJQ...`
+  
+  Admin uploads are converted to base64 for localStorage compatibility.
+</Accordion>
+
+<Accordion title="isActive: Boolean">
+  **Type:** `Boolean`  
+  **Default:** `true`  
+  **Description:** Visibility flag for the product
+  
+  - `true` - Product appears in customer-facing menus
+  - `false` - Product hidden but retained in system
+  
+  Allows soft deletion and seasonal menu management.
+</Accordion>
+
+<Accordion title="createdAt: String">
+  **Type:** `String` (ISO 8601 datetime)  
+  **Auto-generated:** Yes  
+  **Description:** Timestamp of product creation
+  
+  Generated automatically when product is instantiated. Format: `"2026-03-04T21:50:00.000Z"`
+  
+  Used for sorting and audit trails.
+</Accordion>
+
+<Accordion title="type: String">
+  **Type:** `String`  
+  **Default:** `"product"`  
+  **Description:** Product type discriminator
+  
+  Values:
+  - `"product"` - Base type (overridden by subclasses)
+  - `"drink"` - Set by DrinkProduct
+  - `"dessert"` - Set by DessertProduct
+  
+  Used for type checking and conditional rendering.
+</Accordion>
+
+### Usage Example
+
+```javascript
+import { Product } from './models/Product.js';
+
+// Rarely instantiated directly - use DrinkProduct or DessertProduct instead
+const baseProduct = new Product(
+  1,                          // id
+  "Generic Product",          // title
+  "A basic product",          // description
+  "/public/images/default.webp", // image
+  true                        // isActive
+);
+
+console.log(baseProduct);
+// {
+//   id: 1,
+//   title: "Generic Product",
+//   description: "A basic product",
+//   image: "/public/images/default.webp",
+//   isActive: true,
+//   createdAt: "2026-03-04T21:50:00.000Z",
+//   type: "product"
+// }
+```
+
+## DrinkProduct Class
+
+Extends `Product` with properties specific to beverages, including size variations, temperature options, milk alternatives, and extras.
+
+### Class Definition
+
+```javascript
+export class DrinkProduct extends Product {
+  constructor(
+    id, 
+    title, 
+    description, 
+    image, 
+    isActive, 
+    section, 
+    sizes, 
+    temperatures, 
+    milks, 
+    extras, 
+    isPromo = false
+  ) {
+    super(id, title, description, image, isActive);
+    this.section = section;
+    this.sizes = sizes || {};
+    this.temperatures = temperatures || [];
+    this.milks = milks || [];
+    this.extras = extras || [];
+    this.isPromo = isPromo;
+    this.type = "drink";
+  }
+}
+```
+
+### Additional Properties
+
+<Accordion title="section: String">
+  **Type:** `String`  
+  **Required:** Yes  
+  **Description:** Menu category for the drink
+  
+  Valid values:
+  - `"con-cafe"` - Coffee-based drinks
+  - `"sin-cafe"` - Non-coffee beverages
+  
+  Determines which menu page displays the drink.
+</Accordion>
+
+<Accordion title="sizes: Object">
+  **Type:** `Object`  
+  **Default:** `{}`  
+  **Description:** Available sizes with prices
+  
+  Structure:
+  ```javascript
+  {
+    chico: 45.00,    // Small
+    mediano: 50.00,  // Medium
+    grande: 60.00    // Large
+  }
+  ```
+  
+  Not all drinks have all sizes. Some drinks (like Espresso) only have `chico`.
+</Accordion>
+
+<Accordion title="temperatures: Array<String>">
+  **Type:** `Array` of `String`  
+  **Default:** `[]`  
+  **Description:** Available temperature options
+  
+  Valid values:
+  - `"Caliente"` - Hot
+  - `"Frio"` - Cold/Iced
+  - `"Frappe"` - Blended
+  
+  Example: `["Caliente", "Frio", "Frappe"]`
+</Accordion>
+
+<Accordion title="milks: Array<String>">
+  **Type:** `Array` of `String`  
+  **Default:** `[]`  
+  **Description:** Available milk options
+  
+  Valid values from `db.js`:
+  - `"Regular"`
+  - `"Deslactosada"` (+$8)
+  - `"Light"` (+$8)
+  - `"Almendras"` (+$10)
+  - `"Avena"` (+$17)
+  - `"Soya"` (+$10)
+  - `"Coco"` (+$10)
+  
+  Example: `["Regular", "Avena", "Soya"]`
+</Accordion>
+
+<Accordion title="extras: Array<String>">
+  **Type:** `Array` of `String`  
+  **Default:** `[]`  
+  **Description:** Available add-ons and toppings
+  
+  Valid values from `db.js`:
+  - `"Espresso"` (+$8)
+  - `"Saborizante"` (+$8)
+  - `"Bobba/Tapioca"` (+$15)
+  - `"Nieve de vainilla"` (+$15)
+  - `"Cheese foam"` (+$20)
+  - `"Foam - Fresa"` (+$15)
+  - `"Foam - Coco"` (+$15)
+  - `"Foam - Vainilla"` (+$15)
+  - `"Foam - Miel"` (+$15)
+  
+  Example: `["Espresso", "Cheese foam"]`
+</Accordion>
+
+<Accordion title="isPromo: Boolean">
+  **Type:** `Boolean`  
+  **Default:** `false`  
+  **Description:** Promotional/featured product flag
+  
+  When `true`, product may be:
+  - Highlighted in UI with badges
+  - Featured on homepage
+  - Included in special promotions
+</Accordion>
+
+### Usage Example
+
+```javascript
+import { DrinkProduct } from './models/Product.js';
+
+const latteDrink = new DrinkProduct(
+  15,                                    // id
+  "Latte Moka Blanco",                   // title
+  "Ideal para quienes buscan una bebida suave y cremosa con un toque de sabor intenso y moka blanco.",
+  "/public/images/basic-menu/with-coffee/lattemokablanco.webp",
+  true,                                  // isActive
+  "con-cafe",                            // section
+  {                                      // sizes
+    chico: 55.00,
+    mediano: 65.00,
+    grande: 75.00
+  },
+  ["Caliente", "Frio", "Frappe"],        // temperatures
+  ["Regular", "Avena", "Soya", "Coco"],  // milks
+  ["Espresso", "Cheese foam"],           // extras
+  false                                  // isPromo
+);
+
+console.log(latteDrink.type);  // "drink"
+console.log(latteDrink.sizes); // { chico: 55, mediano: 65, grande: 75 }
+```
+
+### Real Data Example from db.js
+
+```javascript
+{
+  id: 5,
+  name: "Dirty Chai",
+  priceByTemperature: {
+    hot: { ch: "70.00", md: "80.00", lg: "90.00" },
+    rocks: { ch: "70.00", md: "80.00", lg: "90.00" },
+    frappe: { md: "85.00", lg: "95.00" }
+  },
+  description: "Un café con leche y especias que combina la intensidad del espresso con un toque de sabor especial.",
+  image: "/public/images/basic-menu/with-coffee/dirtychai.webp",
+  badge: "Nuevo"
+}
+```
+
+<Note>
+  The static data in `db.js` uses a slightly different structure than the model classes. When admin creates products, they use the `DrinkProduct` model structure.
+</Note>
+
+## DessertProduct Class
+
+Extends `Product` with properties for desserts, including pricing for full items and slices, and category classification.
+
+### Class Definition
+
+```javascript
+export class DessertProduct extends Product {
+  constructor(
+    id, 
+    title, 
+    description, 
+    image, 
+    isActive, 
+    price, 
+    isPromo = false, 
+    category = "Postres", 
+    slicePrice = 0
+  ) {
+    super(id, title, description, image, isActive);
+    this.price = price || 0;         // Price for full piece
+    this.isPromo = isPromo;
+    this.category = category;        // Desserts, Extras, Promotions
+    this.slicePrice = slicePrice || 0; // Price per slice (optional)
+    this.type = "dessert";
+  }
+}
+```
+
+### Additional Properties
+
+<Accordion title="price: Number">
+  **Type:** `Number`  
+  **Required:** Yes  
+  **Description:** Price for the full dessert item
+  
+  For items sold by the piece (cookies, brownies) or whole (cakes, pies).
+  
+  **Example:** `105.00` (full cheesecake)
+</Accordion>
+
+<Accordion title="slicePrice: Number">
+  **Type:** `Number`  
+  **Default:** `0`  
+  **Description:** Price per slice (if sold by slice)
+  
+  Some desserts offer both full and slice options. When `slicePrice` is `0`, only full item is available.
+  
+  **Example:** `75.00` (slice of cheesecake)
+</Accordion>
+
+<Accordion title="category: String">
+  **Type:** `String`  
+  **Default:** `"Postres"`  
+  **Description:** Dessert category classification
+  
+  Valid values:
+  - `"Postres"` - Desserts (cakes, pastries)
+  - `"Extras"` - Add-ons (toppings, sauces)
+  - `"Promociones"` - Special deals
+  
+  Used for filtering and organizing the dessert menu.
+</Accordion>
+
+<Accordion title="isPromo: Boolean">
+  **Type:** `Boolean`  
+  **Default:** `false`  
+  **Description:** Promotional/featured dessert flag
+  
+  Same functionality as `DrinkProduct.isPromo` - highlights special offers.
+</Accordion>
+
+### Usage Example
+
+```javascript
+import { DessertProduct } from './models/Product.js';
+
+const cheesecake = new DessertProduct(
+  2,                                     // id
+  "Cheesecake Vasco",                    // title
+  "Cremoso queso con chocolate, caramelo y trozos de nuez pecana.",
+  "/public/images/basic-menu/desserts/cheesecakevasco.webp",
+  true,                                  // isActive
+  105.00,                                // price (full)
+  true,                                  // isPromo
+  "Postres",                             // category
+  75.00                                  // slicePrice
+);
+
+console.log(cheesecake.type);        // "dessert"
+console.log(cheesecake.price);       // 105
+console.log(cheesecake.slicePrice);  // 75
+```
+
+### Real Data Example from db.js
+
+```javascript
+{
+  id: 2,
+  name: "Cheesecake Vasco",
+  priceBySize: { 
+    slice: "75.00", 
+    full: "105.00" 
+  },
+  description: "Cremoso queso con chocolate, caramelo y trozos de nuez pecana.",
+  image: "/public/images/basic-menu/desserts/cheesecakevasco.webp",
+  badge: "Nuevo"
+}
+```
+
+## Model Usage in Controllers
+
+The `ProductsController` uses these models to manage product data:
+
+### Creating Products
+
+```javascript
+import { ProductsController } from './controllers/productController.js';
+
+const controller = new ProductsController();
+
+// Create a drink
+const newDrink = controller.createDrink([
+  "Matcha Latte",
+  "Bebida tradicional japonesa hecha con polvo de té verde.",
+  "/public/images/basic-menu/without-coffee/matcha.webp",
+  true,
+  "sin-cafe",
+  { chico: 65, mediano: 75, grande: 85 },
+  ["Caliente", "Frio", "Frappe"],
+  ["Regular", "Avena", "Almendras"],
+  ["Cheese foam"],
+  true
+]);
+
+// Create a dessert
+const newDessert = controller.createDessert([
+  "Brownie",
+  "Denso y chocolatoso, perfecto con helado.",
+  "/public/images/basic-menu/desserts/brownie.webp",
+  true,
+  105.00,
+  false,
+  "Postres",
+  65.00
+]);
+```
+
+### Loading from localStorage
+
+The controller handles backward compatibility and type migration:
+
+```javascript
+loadFromStorage() {
+  const storedProducts = JSON.parse(localStorage.getItem('products')) || [];
+  
+  this.products = storedProducts.map(p => {
+    // Type-based reconstruction
+    if (p.type === "drink") {
+      return new DrinkProduct(
+        p.id, p.title, p.description, p.image, p.isActive,
+        p.section, p.sizes, p.temperatures, p.milks, p.extras,
+        p.isPromo || false
+      );
+    } else if (p.type === "dessert") {
+      return new DessertProduct(
+        p.id, p.title, p.description, p.image, p.isActive,
+        p.price || 0, p.isPromo || false, 
+        p.category || "Postres", p.slicePrice || 0
+      );
+    }
+    
+    // Fallback for legacy data without type
+    // (backward compatibility logic)
+  });
+}
+```
+
+## Data Persistence
+
+Models are serialized to JSON and stored in localStorage:
+
+```javascript
+saveToStorage() {
+  localStorage.setItem('products', JSON.stringify(this.products));
+  localStorage.setItem('currentId', String(this.currentId));
+}
+```
+
+**Storage Keys:**
+- `"products"` - Array of product objects
+- `"currentId"` - Last used ID for auto-increment
+
+## Type Checking
+
+Use the `type` property to determine product class:
+
+```javascript
+function renderProduct(product) {
+  if (product.type === "drink") {
+    // Render drink with size/temp options
+    return renderDrinkCard(product);
+  } else if (product.type === "dessert") {
+    // Render dessert with slice/full options
+    return renderDessertCard(product);
+  }
+}
+```
+
+## Validation
+
+Validators ensure data integrity before model instantiation:
+
+```javascript
+// From validationMenu.js
+function validateDrinkForm() {
+  const errors = [];
+  
+  // Check at least one size is selected
+  const hasSizes = document.getElementById("size-ch").checked ||
+                   document.getElementById("size-m").checked ||
+                   document.getElementById("size-g").checked;
+  
+  if (!hasSizes) {
+    errors.push("Debe seleccionar al menos un tamaño");
+  }
+  
+  // Check temperatures
+  const tempChecked = document.querySelectorAll(
+    'input[name="temperatures[]"]:checked'
+  ).length;
+  
+  if (tempChecked === 0) {
+    errors.push("Debe seleccionar al menos una temperatura");
+  }
+  
+  return { isValid: errors.length === 0, errors };
+}
+```
+
+## Best Practices
+
+<Card title="Always Use Constructor" icon="check">
+  Create products through `ProductsController` methods, not direct instantiation:
+  
+  ```javascript
+  // Good
+  controller.createDrink([...data]);
+  
+  // Avoid
+  const drink = new DrinkProduct(...);
+  controller.addProduct(drink);
+  ```
+</Card>
+
+<Card title="Validate Before Creating" icon="shield-check">
+  Always validate form data before passing to controller:
+  
+  ```javascript
+  const validation = validateDrinkForm();
+  if (!validation.isValid) {
+    showValidationErrors(validation.errors);
+    return;
+  }
+  controller.createDrink(drinkData);
+  ```
+</Card>
+
+<Card title="Handle Optional Properties" icon="code">
+  Use default values to prevent `undefined`:
+  
+  ```javascript
+  this.sizes = sizes || {};
+  this.temperatures = temperatures || [];
+  this.slicePrice = slicePrice || 0;
+  ```
+</Card>
+
+<Card title="Type Consistency" icon="fingerprint">
+  Always check `type` property, not `instanceof`:
+  
+  ```javascript
+  // Good - works after JSON serialization
+  if (product.type === "drink") { ... }
+  
+  // Bad - fails after localStorage round-trip
+  if (product instanceof DrinkProduct) { ... }
+  ```
+</Card>
+
+## Model Evolution
+
+The models support backward compatibility through the controller's `loadFromStorage()` method:
+
+1. **Type property added** - Distinguishes drinks from desserts
+2. **Price vs slicePrice** - Unified naming for desserts
+3. **Migration logic** - Converts old format to new classes
+
+<Info>
+  When the backend is implemented, these models will likely map to JPA entities in Spring Boot with similar structures.
+</Info>
+
+## Summary
+
+| Class | Extends | Properties | Use Case |
+|-------|---------|------------|----------|
+| `Product` | - | 7 base properties | Foundation for all products |
+| `DrinkProduct` | Product | +6 drink-specific | Coffee and non-coffee beverages |
+| `DessertProduct` | Product | +4 dessert-specific | Cakes, pastries, desserts |
+
+**Key Characteristics:**
+- ES6 class syntax with inheritance
+- Auto-generated timestamps and IDs
+- Type discriminator for polymorphism
+- Optional properties with defaults
+- JSON serialization compatible
+- Backward compatibility support
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Architecture Overview" icon="diagram-project" href="/architecture/overview">
+    Understand how models fit into the overall architecture
+  </Card>
+  <Card title="Project Structure" icon="folder-tree" href="/architecture/project-structure">
+    See where model files are located
+  </Card>
+</CardGroup>

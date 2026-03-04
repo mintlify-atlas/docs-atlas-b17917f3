@@ -1,0 +1,291 @@
+---
+title: UI Components
+description: Reusable HTML components for Lolo's Café web application
+---
+
+## Overview
+
+Lolo's Café uses modular HTML components that are dynamically loaded across pages. All components are stored in `~/workspace/source/src/components/` and loaded using the `loadComponents.js` utility.
+
+## Component Architecture
+
+Components are loaded dynamically using the Fetch API to inject HTML into placeholder elements:
+
+```javascript ~/workspace/source/src/js/utils/loadComponents.js
+fetch('/src/components/header.html')
+    .then(response => response.text())
+    .then(html => {
+        document.getElementById('header-placeholder').innerHTML = html;
+    });
+```
+
+<Info>
+The component loader uses placeholder elements with IDs like `header-placeholder`, `footer-placeholder`, `sidebar-placeholder`, and dynamically appends the cart modal to the document body.
+</Info>
+
+---
+
+## Header Component
+
+**Location:** `~/workspace/source/src/components/header.html`
+
+The header provides main navigation, branding, and quick access to user account and shopping cart.
+
+### Structure
+
+<Tabs>
+  <Tab title="Navigation">
+    The header includes a responsive Bootstrap navbar with:
+    - **Logo:** SVG brand logo linking to home (`/`)
+    - **Main Nav Links:**
+      - INICIO → `/index.html`
+      - CONTACTO → `/UI/contact.html`
+      - NOSOTROS → `/UI/about-us.html`
+    - **Centered navigation** using `mx-auto` class
+  </Tab>
+  
+  <Tab title="Actions">
+    Right-side action buttons:
+    - **Menu Button:** Links to `/UI/menu.html`
+    - **User Account Icon:** Links to `/login/login.html`
+    - **Cart Button:** Opens cart modal with animated icon
+    - **Cart Counter Badge:** Displays item count (synced with localStorage)
+  </Tab>
+  
+  <Tab title="Responsive">
+    Mobile-friendly features:
+    - **Hamburger toggle** for small screens
+    - **Collapsible navbar** using Bootstrap `collapse` component
+    - **ID:** `navbarMain` for collapse target
+  </Tab>
+</Tabs>
+
+### Cart Button Implementation
+
+```html ~/workspace/source/src/components/header.html
+<a href="#" class="icon-btn position-relative" id="btnOpenCart">
+    <animated-icons class="icon-animated"
+        src="https://animatedicons.co/get-icon?name=Cart..."
+        trigger="loop-on-hover">
+    </animated-icons>
+    <span id="cartCount"
+        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+        0 
+    </span>
+</a>
+```
+
+<Note>
+The `#cartCount` element is updated by `cartSync.js` using localStorage data.
+</Note>
+
+---
+
+## Footer Component
+
+**Location:** `~/workspace/source/src/components/footer.html`
+
+The footer displays business information, social links, and site navigation.
+
+### Content Sections
+
+<AccordionGroup>
+  <Accordion title="Brand & Social Media">
+    - **Logo:** Lolo's Café SVG logo
+    - **Tagline:** "Calidad y corazón en cada taza"
+    - **Social Icons:**
+      - Facebook: `https://www.facebook.com/profile.php?id=61551242182463`
+      - Instagram: `https://www.instagram.com/loloscafee`
+      - Phone: `tel:+526981123417`
+      - Admin access: `/admin/users.html`
+  </Accordion>
+
+  <Accordion title="Business Information">
+    **Address:**
+    ```
+    Presa Miguel Hidalgo 485
+    Gustavo Díaz Ordaz
+    81343
+    ```
+    Google Maps link: `https://maps.app.goo.gl/D9avTdeEV6jmAcP86`
+
+    **Hours:**
+    - Closed on Tuesdays
+    - Open 11:00 AM - 9:00 PM
+  </Accordion>
+
+  <Accordion title="Footer Links">
+    - FAQs: `/UI/faqs.html`
+    - Privacy Policy: `/UI/privacy-policy.html`
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Sidebar Navigation
+
+**Location:** `~/workspace/source/src/components/sidebar-nav.html`
+
+Admin-only sidebar for backend management pages.
+
+### Navigation Items
+
+| Link | Path | Purpose |
+|------|------|----------|
+| Dashboard | `/admin/dashboard.html` | Analytics overview |
+| Productos | `/admin/products.html` | Product management |
+| Gestión de pedidos | `/admin/orders.html` | Order processing |
+| Usuarios | `/admin/users.html` | User management |
+| Configuración | `/admin/configuration.html` | Site settings |
+
+### Usage
+
+The sidebar is loaded into two placeholders:
+- `#sidebar-placeholder` (desktop)
+- `#sidebar-mobile` (mobile)
+
+```javascript ~/workspace/source/src/js/utils/loadComponents.js
+fetch('/src/components/sidebar-nav.html')
+    .then(response => response.text())
+    .then(html => {
+        const sidebar = document.getElementById('sidebar-placeholder')
+        const sidebarMobile = document.getElementById('sidebar-mobile')
+        if(sidebar) sidebar.innerHTML = html
+        if(sidebarMobile) sidebarMobile.innerHTML = html
+    });
+```
+
+---
+
+## Cart Modal
+
+**Location:** `~/workspace/source/src/components/cart-modal.html`
+
+A Bootstrap modal that displays the shopping cart with dynamic item rendering.
+
+### Modal Structure
+
+```html ~/workspace/source/src/components/cart-modal.html
+<div class="modal fade" id="modalCarrito" tabindex="-1">
+  <div class="modal-dialog modal-dialog-end modal-full-height">
+    <div class="modal-content">
+      <!-- Header -->
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-cart"></i> Tu pedido
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- Body with dynamic items -->
+      <div class="modal-body">
+        <div id="cartItems" class="d-flex flex-column gap-3">
+          <!-- Populated by cartSync.js -->
+        </div>
+      </div>
+      
+      <!-- Footer with total and checkout -->
+      <div class="modal-footer flex-column">
+        <div class="w-100 d-flex justify-content-between fw-bold mb-2">
+          <span>Total</span>
+          <span id="cartTotal">$0.00</span>
+        </div>
+        <button id="btnFinalizarPedido" type="button" 
+                class="btn btn-dark w-100 py-3 text-uppercase fw-bold">
+          Finalizar pedido
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Dynamic Elements
+
+<CardGroup cols={2}>
+  <Card title="#cartItems" icon="list">
+    Container for cart item list, populated by `renderCartModal()` in `cartSync.js`
+  </Card>
+  
+  <Card title="#cartTotal" icon="dollar-sign">
+    Displays calculated total from all cart items
+  </Card>
+  
+  <Card title="#btnFinalizarPedido" icon="shopping-cart">
+    Saves cart as final and redirects to delivery method page
+  </Card>
+  
+  <Card title="#cartCount" icon="badge">
+    Badge in header showing number of items (synced)
+  </Card>
+</CardGroup>
+
+<Warning>
+The cart modal is appended directly to `document.body` and may not exist immediately on page load. Use event delegation or delayed event listeners.
+</Warning>
+
+---
+
+## Component Loading System
+
+### Load Order
+
+1. **Header** → `#header-placeholder`
+2. **Footer** → `#footer-placeholder`
+3. **Sidebar** → `#sidebar-placeholder` / `#sidebar-mobile`
+4. **Cart Modal** → Appended to `document.body`
+
+### Implementation Pattern
+
+```html
+<!-- In your HTML pages -->
+<div id="header-placeholder"></div>
+
+<!-- Your page content -->
+
+<div id="footer-placeholder"></div>
+
+<!-- Load components script -->
+<script src="/src/js/utils/loadComponents.js"></script>
+```
+
+<Tip>
+Always include the component loader script at the end of your HTML body to ensure placeholder elements exist before loading.
+</Tip>
+
+---
+
+## Best Practices
+
+<Steps>
+  <Step title="Wait for DOM Ready">
+    Use `DOMContentLoaded` event or defer scripts when working with components
+  </Step>
+  
+  <Step title="Check Element Existence">
+    Always verify elements exist before manipulating them:
+    ```javascript
+    const cartCount = document.getElementById('cartCount');
+    if (cartCount) {
+        cartCount.innerText = count;
+    }
+    ```
+  </Step>
+  
+  <Step title="Use Event Delegation">
+    Attach global listeners for dynamically loaded components:
+    ```javascript
+    document.addEventListener('click', (e) => {
+        const openBtn = e.target.closest('#btnOpenCart');
+        if (openBtn) {
+            // Handle click
+        }
+    });
+    ```
+  </Step>
+</Steps>
+
+## Related Documentation
+
+- [Cart Management](/components/cart-management) - Cart synchronization and state
+- [Product System](/components/product-system) - Product controllers and services

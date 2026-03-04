@@ -1,0 +1,142 @@
+---
+title: Introduction
+description: Welcome to Lolo's Café - A modern coffee shop web application built with HTML, CSS, and JavaScript
+---
+
+## What is Lolo's Café?
+
+Lolo's Café is a frontend web application designed for a real coffee shop business. Built as an academic project by the **Devsvelados** team from Generation MX, it serves as a comprehensive platform for customers to explore the café's offerings, browse the menu, and prepare orders.
+
+The project demonstrates modern web development practices while providing a functional, user-friendly interface for coffee shop operations.
+
+## Key Features
+
+### Customer-Facing Features
+
+<CardGroup cols={2}>
+  <Card title="Interactive Menu System" icon="mug-hot">
+    Browse drinks with coffee (17+ varieties including lattes, espressos, and specialty drinks), drinks without coffee (25+ options like matcha, chai, and refreshers), and 12 dessert options with detailed descriptions and pricing.
+  </Card>
+
+  <Card title="Smart Shopping Cart" icon="cart-shopping">
+    Add items with customizable options including size (small/medium/large), temperature (hot/iced/frappé), milk alternatives (almond, oat, soy, coconut), and extras (boba, cheese foam, flavor shots). Cart persists across sessions using localStorage.
+  </Card>
+
+  <Card title="Weather Integration" icon="cloud-sun">
+    Real-time weather display using Open-Meteo API for the café's location in Valle del Carrizo, showing current temperature and conditions on the hero banner.
+  </Card>
+
+  <Card title="User Authentication" icon="user">
+    Login and signup system with form validation and encrypted credentials for customer accounts and loyalty program access.
+  </Card>
+</CardGroup>
+
+### Administrative Features
+
+<CardGroup cols={2}>
+  <Card title="Product Management" icon="box">
+    Complete CRUD operations for managing drinks and desserts with support for multiple price points, customization options, and promotional badges.
+  </Card>
+
+  <Card title="Dashboard Analytics" icon="chart-line">
+    View daily sales, order status tracking (new, in preparation, completed), best-selling products, and order history.
+  </Card>
+
+  <Card title="Order Management" icon="clipboard-list">
+    Track and manage customer orders through different stages with detailed product configurations.
+  </Card>
+
+  <Card title="User Management" icon="users">
+    Manage customer accounts and access privileges through the admin panel.
+  </Card>
+</CardGroup>
+
+## Technology Stack
+
+Lolo's Café is built with:
+
+- **HTML5** - Semantic markup structure
+- **CSS3** - Custom styling with responsive design
+- **JavaScript (ES6+)** - Modern vanilla JavaScript with modules
+- **Bootstrap 5** - UI components and grid system
+- **LocalStorage API** - Client-side data persistence
+- **Fetch API** - Weather data integration
+
+<Note>
+  The project currently focuses on frontend functionality. Backend integration with Java + Spring Boot and SQL database is planned for future development.
+</Note>
+
+## Project Architecture
+
+The application follows a modular architecture:
+
+```
+src/
+├── js/
+│   ├── models/        # Product data models
+│   ├── services/      # API services (weather, products)
+│   ├── controllers/   # Business logic
+│   ├── ui/           # UI management
+│   ├── validators/   # Form validation
+│   ├── utils/        # Helper functions
+│   └── admin/        # Admin panel functionality
+├── styles/           # CSS stylesheets
+└── components/       # Reusable HTML components (header, footer, etc.)
+```
+
+## Who Is This For?
+
+### Coffee Shop Owners
+Lolo's Café provides a ready-to-use web presence for small coffee shops looking to showcase their menu and connect with customers online.
+
+### Students & Learners
+As an academic project, it serves as a practical example of:
+- Frontend web development best practices
+- Client-side state management
+- API integration
+- Responsive design implementation
+- Scrum methodology in action
+
+### Developers
+The codebase demonstrates:
+- Modular JavaScript architecture
+- Form validation patterns
+- Shopping cart implementation
+- Admin panel development
+- Component-based HTML structure
+
+<Tip>
+  This project is exclusively for educational purposes. If you plan to use it, please respect the academic license restrictions.
+</Tip>
+
+## Development Status
+
+**Current Status:** In Active Development
+
+### Implemented
+- ✅ Complete frontend with HTML, CSS, and JavaScript
+- ✅ Multi-page navigation system
+- ✅ Figma-based responsive design
+- ✅ Shopping cart with localStorage persistence
+- ✅ Weather API integration
+- ✅ User authentication system
+- ✅ Admin dashboard and product management
+
+### Planned Features
+- 🔄 Backend with Java + Spring Boot
+- 🔄 SQL database integration
+- 🔄 Complete order management system
+- 🔄 Enhanced admin panel with analytics
+- 🔄 Payment processing integration
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get the application running locally in minutes
+  </Card>
+
+  <Card title="Installation Guide" icon="download" href="/installation">
+    Detailed setup instructions and requirements
+  </Card>
+</CardGroup>

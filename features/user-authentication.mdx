@@ -1,0 +1,269 @@
+---
+title: User Authentication
+description: Documentation of the login and signup system with client-side validation
+icon: "user-lock"
+---
+
+Lolo's Café implements a client-side authentication system that handles both login and signup flows. User credentials are stored in `localStorage` for demonstration purposes.
+
+## Authentication Flow
+
+The system combines login and registration into a single form with intelligent behavior:
+
+<Steps>
+  <Step title="Email Validation">
+    User enters email address. System validates format before enabling password field.
+  </Step>
+  <Step title="Password Input">
+    After valid email, password field becomes enabled with real-time validation.
+  </Step>
+  <Step title="Authentication Check">
+    On submit, system checks if user exists:
+    - **Existing user**: Validates password
+    - **New user**: Creates account automatically
+  </Step>
+</Steps>
+
+## Email Validation
+
+The email field uses real-time validation with visual feedback:
+
+```javascript ~/workspace/source/src/js/validators/validationLogin.js
+const emailInput = document.getElementById("email")
+const passwordInput = document.getElementById("password")
+
+passwordInput.disabled = true
+
+emailInput.addEventListener("input", () => {
+  const emailValue = emailInput.value
+  const isValidEmail = emailValue.includes("@") && emailValue.includes(".")
+
+  if (isValidEmail) {
+    passwordInput.disabled = false
+    emailInput.classList.remove("is-invalid")
+    emailInput.classList.add("is-valid")
+  } else {
+    passwordInput.disabled = true
+    passwordInput.value = ""
+    emailInput.classList.add("is-invalid")
+    emailInput.classList.remove("is-valid")
+  }
+})
+```
+
+### Email Validation Rules
+
+<CardGroup cols={2}>
+  <Card title="Must contain @" icon="at">
+    Email must include the @ symbol
+  </Card>
+  <Card title="Must contain period" icon="circle">
+    Email must include at least one period (.)
+  </Card>
+  <Card title="Enables password field" icon="unlock">
+    Valid email unlocks password input
+  </Card>
+  <Card title="Visual feedback" icon="check">
+    Bootstrap validation classes (is-valid/is-invalid)
+  </Card>
+</CardGroup>
+
+<Warning>
+  The password field is **disabled by default** and only becomes active after a valid email is entered. Entering an invalid email will clear and disable the password field.
+</Warning>
+
+## Password Validation
+
+Password validation happens in real-time as the user types:
+
+```javascript ~/workspace/source/src/js/validators/validationLogin.js
+passwordInput.addEventListener("input", () => {
+  const passwordValue = passwordInput.value
+  const isValidPassword =
+    passwordValue.length >= 8 &&
+    /[a-zA-Z]/.test(passwordValue) && // at least one letter
+    /[0-9]/.test(passwordValue)       // at least one number
+
+  if (isValidPassword) {
+    passwordInput.classList.add("is-valid")
+    passwordInput.classList.remove("is-invalid")
+  } else {
+    passwordInput.classList.add("is-invalid")
+    passwordInput.classList.remove("is-valid")
+  }
+})
+```
+
+### Password Requirements
+
+<Tabs>
+  <Tab title="Length">
+    **Minimum 8 characters**
+    
+    ```javascript
+    passwordValue.length >= 8
+    ```
+  </Tab>
+  <Tab title="Letters">
+    **At least one letter** (uppercase or lowercase)
+    
+    ```javascript
+    /[a-zA-Z]/.test(passwordValue)
+    ```
+  </Tab>
+  <Tab title="Numbers">
+    **At least one number**
+    
+    ```javascript
+    /[0-9]/.test(passwordValue)
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  Password validation provides visual feedback but does **not** prevent form submission. The validation is for user guidance only.
+</Note>
+
+## User Storage System
+
+User credentials are managed through localStorage helpers:
+
+```javascript ~/workspace/source/src/js/validators/authenticationLogin.js
+const getUsers = () => JSON.parse(localStorage.getItem("users")) || []
+
+const saveUsers = users => {
+  localStorage.setItem("users", JSON.stringify(users))
+}
+```
+
+### User Data Structure
+
+```javascript
+{
+  email: "user@example.com",
+  password: "password123"
+}
+```
+
+<Warning>
+  **Security Notice**: Passwords are stored in **plain text** in localStorage. This is a demonstration implementation and should **never** be used in production. Production systems should use server-side authentication with hashed passwords.
+</Warning>
+
+## Authentication Logic
+
+The submit handler manages both login and registration:
+
+```javascript ~/workspace/source/src/js/validators/authenticationLogin.js
+submitBtn.addEventListener("click", e => {
+  e.preventDefault()
+  
+  const email = emailInput.value.trim()
+  const password = passwordInput.value.trim()
+
+  if (!email || !password) return
+
+  const users = getUsers()
+  const existingUser = users.find(user => user.email === email)
+
+  if (existingUser) {
+    // Login flow
+    if (existingUser.password === password) {
+      alert("Inicio de sesión exitoso")
+    } else {
+      alert("Contraseña incorrecta")
+    }
+  } else {
+    // Registration flow
+    users.push({ email, password })
+    saveUsers(users)
+    alert("Usuario registrado correctamente")
+  }
+
+  // Clear form
+  emailInput.value = ""
+  passwordInput.value = ""
+})
+```
+
+## Authentication Scenarios
+
+<AccordionGroup>
+  <Accordion title="New User Registration">
+    1. User enters email that doesn't exist in system
+    2. User enters password meeting requirements
+    3. On submit: User object added to localStorage array
+    4. Success message: "Usuario registrado correctamente"
+    5. Form clears for next use
+  </Accordion>
+  
+  <Accordion title="Successful Login">
+    1. User enters email that exists in system
+    2. User enters matching password
+    3. On submit: Password comparison succeeds
+    4. Success message: "Inicio de sesión exitoso"
+    5. Form clears
+  </Accordion>
+  
+  <Accordion title="Failed Login">
+    1. User enters email that exists in system
+    2. User enters incorrect password
+    3. On submit: Password comparison fails
+    4. Error message: "Contraseña incorrecta"
+    5. Form clears
+  </Accordion>
+  
+  <Accordion title="Empty Form Submission">
+    1. User clicks submit without entering email or password
+    2. Handler exits early with `return`
+    3. No alert or action taken
+  </Accordion>
+</AccordionGroup>
+
+## Form Reset Behavior
+
+After every submission (successful or failed), the form automatically resets:
+
+```javascript
+emailInput.value = ""
+passwordInput.value = ""
+```
+
+This clears both fields, and the password field becomes disabled again until a new valid email is entered.
+
+## Bootstrap Validation Classes
+
+The system uses Bootstrap's validation classes for visual feedback:
+
+<Tabs>
+  <Tab title="Valid State">
+    ```javascript
+    emailInput.classList.add("is-valid")
+    emailInput.classList.remove("is-invalid")
+    ```
+    
+    Displays green border and checkmark icon
+  </Tab>
+  <Tab title="Invalid State">
+    ```javascript
+    emailInput.classList.add("is-invalid")
+    emailInput.classList.remove("is-valid")
+    ```
+    
+    Displays red border and X icon
+  </Tab>
+</Tabs>
+
+## Implementation Files
+
+<CardGroup cols={2}>
+  <Card title="validationLogin.js" icon="shield-check">
+    Handles real-time email and password validation with visual feedback
+  </Card>
+  <Card title="authenticationLogin.js" icon="database">
+    Manages user storage, login verification, and registration
+  </Card>
+</CardGroup>
+
+<Info>
+  The authentication system is completely **client-side** with no server communication. This is suitable for demonstration or prototype purposes but requires server-side implementation for production use.
+</Info>

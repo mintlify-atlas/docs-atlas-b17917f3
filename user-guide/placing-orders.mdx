@@ -1,0 +1,144 @@
+---
+title: Placing Orders
+description: Learn how to add items to your cart and complete the checkout process
+icon: 'cart-shopping'
+---
+
+## Overview
+
+The ordering process at Lolo's Café is designed to be simple and intuitive. After customizing your items, you can add them to your cart, review your order, and complete checkout with your preferred delivery method.
+
+## Adding Items to Cart
+
+<Steps>
+  <Step title="Customize Your Item">
+    Select a product from any menu category and configure it according to your preferences. See the [Customization](/user-guide/customization) guide for detailed customization options.
+  </Step>
+  
+  <Step title="Set Quantity">
+    Use the quantity selector at the bottom of the customization modal:
+    - Click **−** to decrease quantity (minimum: 1)
+    - Click **+** to increase quantity
+    - The total price updates automatically based on quantity
+  </Step>
+  
+  <Step title="Review Total Price">
+    Check the "Total" displayed at the bottom of the modal. This includes:
+    - Base item price
+    - Size adjustments
+    - Milk type surcharge (if applicable)
+    - Extras cost
+    - Multiplied by quantity
+  </Step>
+  
+  <Step title="Add to Cart">
+    Click the **"AGREGAR"** button to add the item to your cart. The customization modal closes automatically and the cart modal opens.
+  </Step>
+</Steps>
+
+<Note>
+  If you add an identical item with the same customizations and notes, the system automatically increases the quantity instead of creating a duplicate entry.
+</Note>
+
+## Managing Your Cart
+
+The cart modal displays on the right side of the screen and shows:
+
+### Cart Items Display
+
+Each cart item shows:
+- **Product image**: Small thumbnail for visual reference
+- **Product name**: The item you ordered
+- **Customization details**: Size, temperature, milk type, and extras (separated by dots)
+- **Quantity**: Number of units ordered (e.g., "x2")
+- **Special notes**: Any additional instructions you provided
+- **Subtotal**: Total price for this line item
+- **Remove button**: Trash icon to delete the item from cart
+
+### Cart Summary
+
+At the bottom of the cart:
+- **Total**: Sum of all items in your cart
+- **Finalizar pedido** button: Proceeds to checkout
+- **Agregar más productos** button: Closes cart to continue shopping
+
+## Opening Your Cart
+
+Access your cart at any time by clicking the cart icon in the header. The cart count badge shows the number of different items (not total quantity).
+
+<Tip>
+  Your cart is saved in localStorage, so it persists even if you navigate to different pages or refresh the browser.
+</Tip>
+
+## Checkout Process
+
+<Steps>
+  <Step title="Finalize Your Cart">
+    Review your cart items and total. Remove any unwanted items using the trash icon. Click **"Finalizar pedido"** when ready.
+  </Step>
+  
+  <Step title="Choose Delivery Method">
+    You'll be redirected to the delivery method page (`/menu/delivery-method.html`) where you can select:
+    
+    **RECOGER EN TIENDA** (Pick up in store)
+    - Provide your name
+    - Provide your phone number
+    - Submit your order
+    
+    **ENTREGA A DOMICILIO** (Home delivery)
+    - Provide your name
+    - Provide your phone number
+    - Enter delivery address
+    - Add location references
+    - Submit your order
+  </Step>
+  
+  <Step title="Review Order Summary">
+    The right side of the checkout page displays your order summary with:
+    - List of all items with customizations
+    - Subtotal
+    - Total to pay
+  </Step>
+  
+  <Step title="Submit Order">
+    Fill in the required contact information and click **"ENVIAR PEDIDO"** to complete your order.
+  </Step>
+  
+  <Step title="Order Confirmation">
+    A success modal appears confirming your order was received. The message includes:
+    - Confirmation that your order was received
+    - Information about when you'll be contacted
+    - Contact number (698 112 3417) for modifications or cancellations
+  </Step>
+</Steps>
+
+## Order Persistence
+
+The application uses localStorage to manage cart state:
+
+- **carrito_temporal**: Stores your active cart while shopping
+- **carrito_final**: Created when you proceed to checkout
+- Cart is cleared after successful order submission
+
+<Warning>
+  If your cart is empty when you click "Finalizar pedido", you'll receive an alert asking you to add at least one product.
+</Warning>
+
+## Account Benefits
+
+On the checkout page, you have the option to:
+- **Log in** to your existing account for additional benefits
+- **Continue without an account** as a guest
+
+Logging in may provide faster checkout with saved information and other perks.
+
+## Modifying or Canceling Orders
+
+After order submission:
+- Contact the café at **698 112 3417** to modify or cancel
+- Have your order details ready when calling
+- Modifications depend on order preparation status
+
+<Tip>
+  Double-check your customizations and delivery information before submitting. It's easier to get it right the first time than to modify later.
+</Tip>

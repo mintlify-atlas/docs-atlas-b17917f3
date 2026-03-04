@@ -1,0 +1,672 @@
+---
+title: Product System
+description: Product controller, service layer, models, and CRUD operations
+---
+
+## Architecture Overview
+
+The product system follows a **Model-Controller-Service** architecture with localStorage persistence.
+
+```mermaid
+graph TD
+    A[Product Models] --> B[ProductsController]
+    B --> C[productService]
+    C --> D[localStorage]
+    C --> E[UI Layer]
+    E --> F[Admin UI]
+    E --> G[Menu UI]
+```
+
+---
+
+## Product Models
+
+**Location:** `~/workspace/source/src/js/models/Product.js`
+
+Three model classes represent different product types:
+
+### Base Product Class
+
+```javascript ~/workspace/source/src/js/models/Product.js
+export class Product {
+  constructor(id, title, description, image, isActive = true) {
+    this.id = id;
+    this.title = title;
+    this.description = description;
+    this.image = image;
+    this.isActive = isActive;
+    this.createdAt = new Date().toISOString();
+    this.type = "product"; // By default
+  }
+}
+```
+
+<ParamField path="id" type="number" required>
+  Unique product identifier (auto-incremented)
+</ParamField>
+
+<ParamField path="title" type="string" required>
+  Product name displayed to customers
+</ParamField>
+
+<ParamField path="description" type="string" required>
+  Product description shown in cards and modals
+</ParamField>
+
+<ParamField path="image" type="string" required>
+  Base64-encoded image or image URL
+</ParamField>
+
+<ParamField path="isActive" type="boolean" default="true">
+  Whether product is visible in public menu
+</ParamField>
+
+<ParamField path="createdAt" type="string">
+  ISO timestamp of product creation (auto-generated)
+</ParamField>
+
+<ParamField path="type" type="string">
+  Product type identifier: `"product"`, `"drink"`, or `"dessert"`
+</ParamField>
+
+---
+
+### DrinkProduct Class
+
+Extends `Product` with customization options for beverages.
+
+```javascript ~/workspace/source/src/js/models/Product.js
+export class DrinkProduct extends Product {
+  constructor(id, title, description, image, isActive, section, 
+              sizes, temperatures, milks, extras, isPromo = false) {
+    super(id, title, description, image, isActive);
+    this.section = section;
+    this.sizes = sizes || {};
+    this.temperatures = temperatures || [];
+    this.milks = milks || [];
+    this.extras = extras || [];
+    this.isPromo = isPromo;
+    this.type = "drink";
+  }
+}
+```
+
+<Tabs>
+  <Tab title="Properties">
+    <ParamField path="section" type="string" required>
+      Menu section: e.g., "Café", "Bebidas sin café"
+    </ParamField>
+
+    <ParamField path="sizes" type="object" required>
+      Size-to-price mapping:
+      ```javascript
+      {
+        chico: 45.00,
+        mediano: 55.00,
+        grande: 65.00
+      }
+      ```
+    </ParamField>
+
+    <ParamField path="temperatures" type="array">
+      Available temperatures: `["Caliente", "Frío"]`
+    </ParamField>
+
+    <ParamField path="milks" type="array">
+      Milk options: `["Entera", "Deslactosada", "Almendra"]`
+    </ParamField>
+
+    <ParamField path="extras" type="array">
+      Add-ons: `["Shot extra", "Chantilly", "Canela"]`
+    </ParamField>
+
+    <ParamField path="isPromo" type="boolean" default="false">
+      Whether drink is part of a promotion
+    </ParamField>
+  </Tab>
+  
+  <Tab title="Example">
+    ```javascript
+    const cappuccino = new DrinkProduct(
+      1,
+      "Cappuccino",
+      "Espresso con espuma de leche",
+      "data:image/png;base64,...",
+      true,
+      "Café",
+      { chico: 40, mediano: 50, grande: 60 },
+      ["Caliente", "Frío"],
+      ["Entera", "Deslactosada"],
+      ["Shot extra", "Chantilly"],
+      false
+    );
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+### DessertProduct Class
+
+Extends `Product` for desserts with fixed or slice pricing.
+
+```javascript ~/workspace/source/src/js/models/Product.js
+export class DessertProduct extends Product {
+  constructor(id, title, description, image, isActive, price, 
+              isPromo = false, category = "Postres", slicePrice = 0) {
+    super(id, title, description, image, isActive);
+    this.price = price || 0; // Price for full piece
+    this.isPromo = isPromo;
+    this.category = category; // Desserts, Extras, Promotions
+    this.slicePrice = slicePrice || 0; // Price per slice (optional)
+    this.type = "dessert";
+  }
+}
+```
+
+<ParamField path="price" type="number" required>
+  Price for full dessert (e.g., whole cake)
+</ParamField>
+
+<ParamField path="slicePrice" type="number" default="0">
+  Price per slice (optional, for cakes)
+</ParamField>
+
+<ParamField path="category" type="string" default="Postres">
+  Dessert category: `"Postres"`, `"Extras"`, or `"Promotions"`
+</ParamField>
+
+<ParamField path="isPromo" type="boolean" default="false">
+  Whether dessert is on promotion
+</ParamField>
+
+---
+
+## ProductsController
+
+**Location:** `~/workspace/source/src/js/controllers/productController.js`
+
+Manages product state, CRUD operations, and localStorage persistence.
+
+### Initialization
+
+```javascript ~/workspace/source/src/js/controllers/productController.js
+export class ProductsController {
+  constructor() {
+    this.products = [];
+    this.currentId = 0;
+  }
+}
+```
+
+---
+
+### CRUD Methods
+
+<AccordionGroup>
+  <Accordion title="Create Product" icon="plus">
+    #### createDrink(data)
+    
+    Creates a new drink product with auto-incremented ID.
+    
+    ```javascript
+    createDrink(data) {
+      this.currentId++;
+      const drink = new DrinkProduct(this.currentId, ...data);
+      this.addProduct(drink);
+      return drink;
+    }
+    ```
+    
+    **Parameters:**
+    - `data` (Array): Ordered parameters for DrinkProduct constructor
+    
+    **Returns:** Created `DrinkProduct` instance
+    
+    **Example:**
+    ```javascript
+    const drink = controller.createDrink([
+      "Latte",
+      "Espresso con leche",
+      imageBase64,
+      true,
+      "Café",
+      { chico: 45, mediano: 55 },
+      ["Caliente"],
+      ["Entera"],
+      [],
+      false
+    ]);
+    ```
+    
+    ---
+    
+    #### createDessert(data)
+    
+    Creates a new dessert product with auto-incremented ID.
+    
+    ```javascript
+    createDessert(data) {
+      this.currentId++;
+      const dessert = new DessertProduct(this.currentId, ...data);
+      this.addProduct(dessert);
+      return dessert;
+    }
+    ```
+    
+    **Parameters:**
+    - `data` (Array): Ordered parameters for DessertProduct constructor
+    
+    **Returns:** Created `DessertProduct` instance
+  </Accordion>
+
+  <Accordion title="Read Products" icon="eye">
+    #### getActiveProducts()
+    
+    Returns all products where `isActive === true`.
+    
+    ```javascript
+    getActiveProducts() {
+      return this.products.filter(p => p.isActive);
+    }
+    ```
+    
+    **Returns:** Array of active products
+    
+    ---
+    
+    #### getProductById(id)
+    
+    Finds a product by its unique ID.
+    
+    ```javascript
+    getProductById(id) {
+      return this.products.find(p => p.id === id);
+    }
+    ```
+    
+    **Parameters:**
+    - `id` (Number): Product ID to find
+    
+    **Returns:** Product object or `undefined`
+  </Accordion>
+
+  <Accordion title="Update Product" icon="pen">
+    #### updateProduct(id, newProductData)
+    
+    Replaces an entire product with new data (supports type changes).
+    
+    ```javascript
+    updateProduct(id, newProductData) {
+      const index = this.products.findIndex(p => p.id === id);
+      if (index === -1) return null;
+      
+      // Replace the entire product
+      this.products[index] = newProductData;
+      this.saveToStorage();
+      
+      return this.products[index];
+    }
+    ```
+    
+    **Parameters:**
+    - `id` (Number): Product ID to update
+    - `newProductData` (Product): New product instance
+    
+    **Returns:** Updated product or `null` if not found
+    
+    <Warning>
+    This method replaces the entire product, allowing type conversions (e.g., drink → dessert).
+    </Warning>
+  </Accordion>
+
+  <Accordion title="Delete Product" icon="trash">
+    #### deleteProduct(id)
+    
+    Removes a product from the collection.
+    
+    ```javascript
+    deleteProduct(id) {
+      this.products = this.products.filter(p => p.id !== id);
+      this.saveToStorage();
+    }
+    ```
+    
+    **Parameters:**
+    - `id` (Number): Product ID to delete
+    
+    **Returns:** `void`
+  </Accordion>
+
+  <Accordion title="Toggle Active Status" icon="toggle-on">
+    #### toggleActive(id)
+    
+    Toggles the `isActive` property of a product.
+    
+    ```javascript
+    toggleActive(id) {
+      const product = this.products.find(p => p.id === id);
+      if (!product) return null;
+      product.isActive = !product.isActive;
+      this.saveToStorage();
+      return product.isActive;
+    }
+    ```
+    
+    **Parameters:**
+    - `id` (Number): Product ID to toggle
+    
+    **Returns:** New active status (Boolean) or `null` if not found
+  </Accordion>
+</AccordionGroup>
+
+---
+
+### Storage Methods
+
+<CodeGroup>
+```javascript saveToStorage()
+saveToStorage() {
+  localStorage.setItem(PRODUCTS_KEY, JSON.stringify(this.products));
+  localStorage.setItem(ID_KEY, String(this.currentId));
+}
+```
+
+```javascript loadFromStorage()
+loadFromStorage() {
+  const storedProducts = JSON.parse(localStorage.getItem(PRODUCTS_KEY)) || [];
+  const storedId = Number(localStorage.getItem(ID_KEY)) || 0;
+
+  this.currentId = storedId;
+
+  this.products = storedProducts.map(p => {
+    // Reconstruct proper class instances
+    if (p.type === "drink") {
+      return new DrinkProduct(
+        p.id, p.title, p.description, p.image, p.isActive,
+        p.section, p.sizes, p.temperatures, p.milks, p.extras,
+        p.isPromo || false
+      );
+    } else if (p.type === "dessert") {
+      return new DessertProduct(
+        p.id, p.title, p.description, p.image, p.isActive,
+        p.price || p.unitPrice || 0, p.isPromo || false,
+        p.category || "Postres", p.slicePrice || 0
+      );
+    }
+    
+    // Backward compatibility for products without 'type'
+    // ...
+  });
+}
+```
+</CodeGroup>
+
+<Info>
+**Storage Keys:**
+- `PRODUCTS_KEY = "products"` - Stores product array
+- `ID_KEY = "currentId"` - Stores current ID counter
+</Info>
+
+---
+
+## Product Service Layer
+
+**Location:** `~/workspace/source/src/js/services/productService.js`
+
+Provides form handling, validation, and data extraction utilities.
+
+### Form Data Extraction
+
+<Tabs>
+  <Tab title="Drink Forms">
+    #### getDrinkFormData(imageData)
+    
+    Extracts drink data from admin form inputs.
+    
+    ```javascript ~/workspace/source/src/js/services/productService.js
+    export function getDrinkFormData(imageData) {
+      const title = document.getElementById("product-title").value.trim();
+      const description = document.getElementById("product-description").value.trim();
+      const isPromo = document.getElementById("prodPromo").checked;
+      const isActive = document.getElementById("product-active").checked;
+      const section = document.getElementById("product-section").value;
+
+      // Get sizes and prices
+      const sizes = {};
+      if (document.getElementById("size-ch").checked) {
+        sizes.chico = parseFloat(document.getElementById("price-ch").value) || 0;
+      }
+      if (document.getElementById("size-m").checked) {
+        sizes.mediano = parseFloat(document.getElementById("price-m").value) || 0;
+      }
+      if (document.getElementById("size-g").checked) {
+        sizes.grande = parseFloat(document.getElementById("price-g").value) || 0;
+      }
+
+      // Temperatures, milks, extras from checkboxes
+      const temperatures = Array.from(
+        document.querySelectorAll('input[name="temperatures[]"]:checked')
+      ).map((t) => t.value);
+
+      const milks = Array.from(
+        document.querySelectorAll('input[name="milks[]"]:checked')
+      ).map((m) => m.value);
+
+      const extras = Array.from(
+        document.querySelectorAll('input[name="extras[]"]:checked')
+      ).map((t) => t.value);
+
+      return { title, description, imageData, isActive, isPromo, 
+               section, sizes, temperatures, milks, extras };
+    }
+    ```
+    
+    **Returns:** Object with all drink form fields
+  </Tab>
+  
+  <Tab title="Dessert Forms">
+    #### getDessertFormData(imageData)
+    
+    Extracts dessert data from admin form inputs.
+    
+    ```javascript ~/workspace/source/src/js/services/productService.js
+    export function getDessertFormData(imageData) {
+      const title = document.getElementById("product-title").value.trim();
+      const description = document.getElementById("product-description").value.trim();
+      const isPromo = document.getElementById("prodPromo").checked;
+      const isActive = document.getElementById("product-active").checked;
+      const category = document.getElementById("dessert-category").value;
+      const price = parseFloat(document.getElementById("dessert-price").value) || 0;
+      const slicePrice = parseFloat(document.getElementById("dessert-slice-price").value) || 0;
+
+      return { title, description, imageData, isActive, isPromo, 
+               category, price, slicePrice };
+    }
+    ```
+    
+    **Returns:** Object with all dessert form fields
+  </Tab>
+</Tabs>
+
+---
+
+### Form Submission Handler
+
+#### handleFormSubmit(controller, editingProductId, onSuccess)
+
+Validates and processes product form submissions.
+
+```javascript ~/workspace/source/src/js/services/productService.js
+export async function handleFormSubmit(controller, editingProductId, onSuccess) {
+  // 1. Validate form
+  const validation = validateCompleteForm();
+  if (!validation.isValid) {
+    showValidationErrors(validation.errors);
+    return { success: false, editingProductId };
+  }
+
+  // 2. Get product type
+  const type = document.querySelector('input[name="product-type"]:checked').value;
+
+  // 3. Get image data
+  const imageData = await getImageData();
+
+  // 4. Process by type
+  if (type === "drink") {
+    await processDrinkForm(controller, imageData, editingProductId);
+  } else if (type === "dessert") {
+    await processDessertForm(controller, imageData, editingProductId);
+  }
+
+  // 5. Success callback
+  if (onSuccess) onSuccess();
+
+  return { success: true, editingProductId: null };
+}
+```
+
+<ParamField path="controller" type="ProductsController" required>
+  Controller instance to perform CRUD operations
+</ParamField>
+
+<ParamField path="editingProductId" type="number | null">
+  ID of product being edited, or `null` for new products
+</ParamField>
+
+<ParamField path="onSuccess" type="function">
+  Callback executed after successful submission
+</ParamField>
+
+**Returns:** `{ success: boolean, editingProductId: number | null }`
+
+---
+
+### Image Processing
+
+#### readFileAsDataURL(file)
+
+Converts uploaded files to base64 data URLs.
+
+```javascript ~/workspace/source/src/js/services/productService.js
+export function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      resolve(e.target.result);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+```
+
+<ParamField path="file" type="File" required>
+  File object from input element
+</ParamField>
+
+**Returns:** Promise resolving to base64 data URL string
+
+---
+
+## Usage Examples
+
+### Creating a New Product
+
+```javascript
+import { ProductsController } from './controllers/productController.js';
+
+const controller = new ProductsController();
+controller.loadFromStorage();
+
+// Create a new drink
+const latte = controller.createDrink([
+  "Café Latte",
+  "Espresso con leche vaporizada",
+  "data:image/png;base64,...",
+  true,
+  "Café",
+  { chico: 45, mediano: 55, grande: 65 },
+  ["Caliente", "Frío"],
+  ["Entera", "Deslactosada", "Almendra"],
+  ["Shot extra"],
+  false
+]);
+
+console.log(latte.id); // Auto-incremented ID
+```
+
+### Updating a Product
+
+```javascript
+const product = controller.getProductById(5);
+
+if (product.type === 'drink') {
+  const updated = new DrinkProduct(
+    product.id,
+    "Updated Name",
+    product.description,
+    product.image,
+    product.isActive,
+    product.section,
+    { chico: 50, mediano: 60, grande: 70 }, // New prices
+    product.temperatures,
+    product.milks,
+    product.extras,
+    true // Now on promotion
+  );
+  
+  controller.updateProduct(5, updated);
+}
+```
+
+### Filtering Active Products
+
+```javascript
+const activeProducts = controller.getActiveProducts();
+const activeDrinks = activeProducts.filter(p => p.type === 'drink');
+const activeDesserts = activeProducts.filter(p => p.type === 'dessert');
+
+console.log(`Active drinks: ${activeDrinks.length}`);
+console.log(`Active desserts: ${activeDesserts.length}`);
+```
+
+---
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Always Load First" icon="database">
+    Call `controller.loadFromStorage()` before any operations:
+    ```javascript
+    const controller = new ProductsController();
+    controller.loadFromStorage();
+    ```
+  </Card>
+  
+  <Card title="Use Proper Models" icon="cube">
+    Always instantiate proper model classes when updating:
+    ```javascript
+    const updated = new DrinkProduct(...params);
+    controller.updateProduct(id, updated);
+    ```
+  </Card>
+  
+  <Card title="Validate Before Save" icon="shield-check">
+    Use validation utilities from `validationMenu.js` before creating/updating
+  </Card>
+  
+  <Card title="Handle Images Async" icon="image">
+    Always await image processing:
+    ```javascript
+    const imageData = await readFileAsDataURL(file);
+    ```
+  </Card>
+</CardGroup>
+
+---
+
+## Related Documentation
+
+- [UI Components](/components/ui-components) - Frontend component structure
+- [Cart Management](/components/cart-management) - Shopping cart system

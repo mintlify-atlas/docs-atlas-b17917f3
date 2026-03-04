@@ -1,0 +1,158 @@
+---
+title: Admin Dashboard
+description: Overview of the admin dashboard, key metrics, and daily operations summary
+---
+
+The admin dashboard provides a comprehensive overview of your café's daily operations, sales metrics, and order status at a glance.
+
+## Dashboard Overview
+
+The dashboard displays real-time information about your café's performance and current order status. It's designed to give you immediate insights into your day's operations.
+
+### Key Metrics
+
+The dashboard features four primary metric cards:
+
+<CardGroup cols={2}>
+  <Card title="Ventas del día" icon="dollar-sign">
+    Total revenue generated for the current day
+  </Card>
+  <Card title="Nuevos" icon="bell">
+    Number of new orders awaiting preparation
+  </Card>
+  <Card title="En preparación" icon="mug-hot">
+    Orders currently being prepared
+  </Card>
+  <Card title="Finalizados" icon="check-circle">
+    Completed orders for the day
+  </Card>
+</CardGroup>
+
+These metrics update in real-time as orders flow through your system.
+
+## Sales Analytics
+
+### Top-Selling Products
+
+The dashboard displays your most popular products for the current week.
+
+The table includes:
+- **Ranking**: Position in the top-sellers list
+- **Producto**: Product name
+- **Vendidos**: Number of units sold
+
+This helps you:
+- Identify popular menu items
+- Plan inventory based on demand
+- Spot trending products
+- Optimize your menu offerings
+
+### Example Top Sellers
+
+```plaintext
+#  Producto        Vendidos
+1  Café Latte      143
+2  Espresso        120
+3  Cold brew       98
+4  Chai Latte      60
+5  Chiimango       53
+6  Pay de Queso    16
+```
+
+## Order History
+
+The dashboard displays recent order history with:
+- **Numero de Pedido**: Order number (e.g., #5, #120, #75)
+- **Cliente**: Customer name
+
+This provides quick access to recent customer orders for reference and follow-up.
+
+### Sample Order History
+
+```plaintext
+Numero de Pedido  Cliente
+#5                Juan Rosas
+#120              Fabian Castellanos
+#75               Elizabeth Duran
+#98               Javier Blake
+#114              Hector Arredondo
+#20               Jose Madero
+```
+
+## Dashboard Layout
+
+The admin dashboard is located at `/admin/dashboard.html` and features:
+
+1. **Header Section**: Welcome message and current date
+2. **Metrics Cards**: Four key performance indicators
+3. **Statistics Section**: 
+   - Weekly top-selling products table
+   - Recent order history
+
+## Accessing the Dashboard
+
+<Steps>
+  <Step title="Navigate to Admin Panel">
+    Access the admin section through `/admin/dashboard.html`
+  </Step>
+  <Step title="View Metrics">
+    The dashboard loads automatically with current day's data
+  </Step>
+  <Step title="Monitor Orders">
+    Use the order status cards to track workflow
+  </Step>
+</Steps>
+
+## Dashboard Scripts
+
+The dashboard uses several JavaScript utilities:
+
+```javascript
+// Display current date
+/src/js/utils/currentDate.js
+
+// Load admin sidebar navigation
+/src/js/utils/adminMenu.js
+
+// Sync cart data
+/src/js/utils/cartSync.js
+```
+
+## Best Practices
+
+<Check>Start each day by reviewing the dashboard metrics</Check>
+<Check>Monitor the top-sellers list weekly to adjust inventory</Check>
+<Check>Use order history for customer service inquiries</Check>
+<Check>Track daily sales trends to identify peak hours</Check>
+
+## Dashboard Features
+
+| Feature | Description | Location |
+|---------|-------------|----------|
+| Sales Total | Current day revenue | Top left card |
+| New Orders | Pending orders count | Top center-left card |
+| In Preparation | Active orders count | Top center-right card |
+| Completed | Finished orders count | Top right card |
+| Best Sellers | Weekly top products | Main table (left) |
+| Order History | Recent orders | Main table (right) |
+
+## Visual Elements
+
+The dashboard includes custom icons for each metric:
+- Sales: `total-day-sells-icon.svg`
+- New orders: `new-orders-icon.svg`
+- In preparation: `preparation-orders-icon.svg`
+- Completed: `finished-coffe-order-icon.svg`
+- Best sellers: `favorite-lolos-products.svg`
+- Order history: `orders-history-icon.svg`
+
+## Related Pages
+
+<CardGroup cols={2}>
+  <Card title="Order Management" icon="list-check" href="/admin/order-management">
+    Manage customer orders and update status
+  </Card>
+  <Card title="Product Management" icon="mug-hot" href="/admin/product-management">
+    Add, edit, and organize menu products
+  </Card>
+</CardGroup>

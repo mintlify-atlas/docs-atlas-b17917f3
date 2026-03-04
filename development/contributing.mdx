@@ -1,0 +1,324 @@
+---
+title: "Contributing Guidelines"
+description: "Learn how to contribute to Lolo's Café following our team workflow"
+---
+
+## Overview
+
+Lolo's Café is an academic project developed by the **Devsvelados** team from Generation MX. We follow a structured collaboration workflow to ensure code quality and team coordination.
+
+<Note>
+This project follows **Scrum methodology** for project management and uses **Jira** for task tracking and bug management.
+</Note>
+
+## Collaboration Principles
+
+Our team follows these fundamental rules:
+
+<Warning>
+**Direct pushes to `main` are strictly prohibited.** All changes must go through the pull request process.
+</Warning>
+
+### Key Rules
+
+1. **No Direct Push to Main** - Never commit directly to the `main` branch
+2. **Individual Branches** - Work on your own feature or bug fix branch
+3. **Pull Request Reviews** - All PRs must be reviewed and approved by team members
+4. **Stable Integration** - Only merge to `main` when changes are stable and tested
+5. **Jira Integration** - All bugs and improvements are tracked through Jira tickets
+
+## Git Workflow
+
+### 1. Create a Feature Branch
+
+Always create a new branch for your work:
+
+<CodeGroup>
+
+```bash Feature Branch
+# Update your local main branch
+git checkout main
+git pull origin main
+
+# Create and switch to a new branch
+git checkout -b feature/your-feature-name
+```
+
+```bash Bug Fix Branch
+# Update your local main branch
+git checkout main
+git pull origin main
+
+# Create and switch to a new bug fix branch
+git checkout -b fix/bug-description
+```
+
+</CodeGroup>
+
+### 2. Make Your Changes
+
+Work on your feature or bug fix:
+
+```bash
+# Make changes to your files
+# Test your changes locally using Live Server
+
+# Stage your changes
+git add .
+
+# Commit with a descriptive message
+git commit -m "Add: menu product filtering functionality"
+```
+
+### 3. Keep Your Branch Updated
+
+Regularly sync with the main branch to avoid conflicts:
+
+```bash
+# Fetch latest changes
+git fetch origin
+
+# Rebase your branch on top of main
+git rebase origin/main
+
+# Or merge main into your branch
+git merge origin/main
+```
+
+### 4. Push Your Branch
+
+Push your branch to GitHub:
+
+```bash
+# First time pushing the branch
+git push -u origin feature/your-feature-name
+
+# Subsequent pushes
+git push
+```
+
+### 5. Create a Pull Request
+
+On GitHub:
+
+1. Navigate to the repository
+2. Click "Pull requests" > "New pull request"
+3. Select your branch to merge into `main`
+4. Fill out the PR template with:
+   - **Title**: Clear, descriptive summary
+   - **Description**: What changes were made and why
+   - **Jira Ticket**: Link to the related Jira ticket
+   - **Testing**: How you tested the changes
+5. Request reviews from team members
+6. Wait for approval before merging
+
+<Note>
+Ensure your PR is linked to the corresponding Jira ticket for proper tracking.
+</Note>
+
+## Pull Request Guidelines
+
+### PR Title Format
+
+Use clear, action-oriented titles:
+
+- `Add: Shopping cart functionality`
+- `Fix: Navigation menu responsiveness on mobile`
+- `Update: Product card styling`
+- `Refactor: Menu rendering logic`
+
+### PR Description Template
+
+```markdown
+## Description
+Brief description of what this PR does.
+
+## Related Jira Ticket
+LINK-123
+
+## Changes Made
+- Added X feature
+- Fixed Y bug
+- Updated Z component
+
+## Testing
+- [ ] Tested on desktop browsers
+- [ ] Tested on mobile devices
+- [ ] Verified no console errors
+- [ ] Checked responsive design
+
+## Screenshots (if applicable)
+[Add screenshots of UI changes]
+```
+
+### Review Process
+
+1. **Submit PR** - Create pull request when feature is complete
+2. **Team Review** - At least one team member must review
+3. **Address Feedback** - Make requested changes
+4. **Approval** - PR must be approved before merging
+5. **Merge** - Only merge when changes are stable and tested
+
+<Warning>
+Do not merge your own pull requests. Always wait for team approval.
+</Warning>
+
+## Branch Naming Conventions
+
+Use descriptive, kebab-case branch names:
+
+### Feature Branches
+```
+feature/shopping-cart
+feature/user-authentication
+feature/admin-dashboard
+```
+
+### Bug Fix Branches
+```
+fix/mobile-menu-bug
+fix/checkout-validation
+fix/header-alignment
+```
+
+### Enhancement Branches
+```
+enhancement/improve-performance
+enhancement/update-styles
+```
+
+## Commit Message Guidelines
+
+Write clear, descriptive commit messages:
+
+### Format
+```
+<Type>: <Short description>
+
+<Optional longer description>
+```
+
+### Types
+
+- **Add** - New feature or file
+- **Fix** - Bug fix
+- **Update** - Enhancement to existing feature
+- **Refactor** - Code restructuring without behavior change
+- **Style** - CSS or formatting changes
+- **Docs** - Documentation updates
+- **Remove** - Deletion of code or files
+
+### Examples
+
+<CodeGroup>
+
+```bash Good Examples
+git commit -m "Add: product modal with size selection"
+git commit -m "Fix: shopping cart total calculation error"
+git commit -m "Update: improve menu card hover effects"
+git commit -m "Refactor: extract cart logic into separate module"
+```
+
+```bash Bad Examples
+git commit -m "changes"
+git commit -m "fix bug"
+git commit -m "update"
+git commit -m "WIP"
+```
+
+</CodeGroup>
+
+## Jira Integration
+
+### Task Management
+
+All work items are tracked in Jira:
+
+1. **Pick a Ticket** - Choose an unassigned ticket from the sprint backlog
+2. **Update Status** - Move ticket to "In Progress" when you start
+3. **Link PR** - Reference the Jira ticket ID in your PR description
+4. **Complete** - Move to "Done" only after PR is merged
+
+### Bug Reporting
+
+When you find a bug:
+
+1. **Create Jira Ticket** - Document the bug with:
+   - Clear description
+   - Steps to reproduce
+   - Expected vs actual behavior
+   - Screenshots if applicable
+   - Browser/device information
+2. **Assign Priority** - Work with the team to prioritize
+3. **Create Fix Branch** - Follow the workflow above
+4. **Link PR to Ticket** - Reference ticket in PR description
+
+<Note>
+All incidents are documented and addressed through Jira - no bug fixes should be made without a corresponding ticket.
+</Note>
+
+## Scrum Methodology
+
+The Devsvelados team follows Scrum practices:
+
+### Sprint Planning
+- Review backlog items
+- Estimate effort for tasks
+- Commit to sprint goals
+
+### Daily Standups
+- Share what you worked on
+- Discuss blockers
+- Plan your day
+
+### Sprint Review
+- Demo completed features
+- Gather feedback
+- Update documentation
+
+### Sprint Retrospective
+- Discuss what went well
+- Identify improvements
+- Plan action items
+
+## Code Review Checklist
+
+When reviewing a PR, check for:
+
+- [ ] Code follows [coding standards](/development/coding-standards)
+- [ ] File names use kebab-case
+- [ ] Variables and functions use camelCase
+- [ ] No direct push to main
+- [ ] Changes are tested locally
+- [ ] No console errors
+- [ ] Responsive design maintained
+- [ ] Comments added for complex logic
+- [ ] Jira ticket is linked
+- [ ] Commit messages are descriptive
+
+## Getting Help
+
+If you encounter issues:
+
+1. **Check Documentation** - Review this guide and coding standards
+2. **Search Jira** - See if the issue is already documented
+3. **Ask the Team** - Reach out in your team channel
+4. **Create a Ticket** - Document the issue for tracking
+
+## Repository Information
+
+- **Repository**: [Antonio-Amaro/proyecto-lolos-cafe](https://github.com/Antonio-Amaro/proyecto-lolos-cafe)
+- **Team**: Devsvelados (Generation MX)
+- **Project Type**: Academic learning project
+- **License**: None (educational use only)
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Coding Standards" icon="code" href="/development/coding-standards">
+    Learn our naming conventions and style guidelines
+  </Card>
+  <Card title="Setup Guide" icon="terminal" href="/development/setup">
+    Set up your development environment
+  </Card>
+</CardGroup>

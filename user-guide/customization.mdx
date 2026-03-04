@@ -1,0 +1,220 @@
+---
+title: Drink & Dessert Customization
+description: Learn how to customize your orders with size, temperature, milk options, and extras
+icon: 'sliders'
+---
+
+## Overview
+
+Lolo's Café allows you to fully customize your beverages and desserts to match your preferences. The customization modal provides real-time pricing updates as you make selections.
+
+## Opening the Customization Modal
+
+Click on any product card from the menu to open the customization modal titled **"Arma tu bebida"** (Build your drink) or **"Personaliza tu postre"** (Customize your dessert).
+
+The modal displays:
+- Product image
+- Product name
+- Base price
+- Product description
+- Badge (if applicable, e.g., "Nuevo")
+- Customization options (varies by product type)
+
+## Drink Customization Options
+
+Beverages (both with and without coffee) offer multiple customization options:
+
+### Temperature Selection
+
+<Icon icon="thermometer-half" /> **Temperatura**
+
+Choose how you want your drink served. Available options depend on the specific product:
+
+- **Caliente** (Hot): Traditional hot beverage
+- **A las rocas** (On the rocks): Iced version
+- **Frappé**: Blended frozen version
+
+<Note>
+  Not all drinks are available in all temperatures. For example, some drinks are only available as Frappé, while others like Espresso are only available hot or on the rocks.
+</Note>
+
+The temperature selection affects which sizes are available in the next step.
+
+### Size Selection
+
+<Icon icon="cup-hot" /> **Tamaño**
+
+Select your preferred drink size. Available sizes depend on the temperature you selected:
+
+- **Chico (14 oz.)**: Small size, perfect for a quick drink
+- **Mediano (16 oz.)**: Medium size, the most popular option
+- **Grande (20 oz.)**: Large size for maximum enjoyment
+
+Each size displays its specific price. When you select a size:
+- The price updates in real-time
+- Only sizes available for your selected temperature are shown
+
+<Tip>
+  Frappé drinks typically don't come in Chico size - they start at Mediano. Hot and rocks drinks usually offer all three sizes.
+</Tip>
+
+### Milk Type Selection
+
+<Icon icon="cup-hot" /> **Tipo de leche**
+
+Customize your drink with your preferred milk type. Options include:
+
+| Milk Type | Price | Description |
+|-----------|-------|-------------|
+| Regular | $0.00 | Standard whole milk (no extra charge) |
+| Deslactosada | +$8.00 | Lactose-free milk |
+| Light | +$8.00 | Low-fat milk |
+| Almendras | +$10.00 | Almond milk |
+| Soya | +$10.00 | Soy milk |
+| Coco | +$10.00 | Coconut milk |
+| Avena | +$17.00 | Oat milk |
+
+The selected milk price is added to your total automatically.
+
+### Extras Selection
+
+<Icon icon="cup-hot" /> **Extras**
+
+Add special toppings or ingredients to enhance your drink:
+
+| Extra | Price | Description |
+|-------|-------|-------------|
+| Sin extras | $0.00 | No additional toppings |
+| Espresso | +$8.00 | Add an extra shot |
+| Saborizante | +$8.00 | Flavoring syrup |
+| Bobba/Tapioca | +$15.00 | Chewy tapioca pearls |
+| Nieve de vainilla | +$15.00 | Vanilla ice cream |
+| Foam - Fresa | +$15.00 | Strawberry foam topping |
+| Foam - Coco | +$15.00 | Coconut foam topping |
+| Foam - Vainilla | +$15.00 | Vanilla foam topping |
+| Foam - Miel | +$15.00 | Honey foam topping |
+| Cheese foam | +$20.00 | Creamy cheese foam |
+
+<Note>
+  Extras are radio button selections - you can choose one extra per drink. Select "Sin extras" if you don't want any additions.
+</Note>
+
+## Dessert Customization Options
+
+Desserts have simpler customization focused on portion size:
+
+### Size Selection
+
+<Icon icon="cup-hot" /> **Tamaño**
+
+Choose how much dessert you want:
+
+- **Rebanada** (Slice): Single serving, perfect for one person
+- **Entero** (Whole): Full dessert, great for sharing or special occasions
+
+Prices vary by dessert. For example:
+- Brownie: Slice ($65.00) or Full ($105.00)
+- Cheesecake varieties: Slice ($75.00) or Full ($105.00)
+- Tres Leches: Slice ($65.00) or Full ($105.00)
+
+## Additional Notes
+
+<Icon icon="pencil" /> **Notas adicionales**
+
+Both drinks and desserts allow you to add special instructions:
+
+- Text area for custom notes
+- Use this for special requests (e.g., "extra hot", "light ice", "no whipped cream")
+- Notes appear in your cart and are sent with your order
+- Optional field - leave blank if no special instructions
+
+<Tip>
+  Be specific with your notes. Examples: "Less sugar please", "Extra caramel drizzle", "Separate the ice cream on the side".
+</Tip>
+
+## Real-Time Price Calculation
+
+As you make selections, the customization modal updates the total in real-time:
+
+1. **Base price**: Determined by temperature and size
+2. **+ Milk surcharge**: Added if you select premium milk
+3. **+ Extras cost**: Added if you select an extra
+4. **× Quantity**: Multiplied by the number of items
+
+**Formula**: Total = (Size Price + Milk Price + Extra Price) × Quantity
+
+The live total is displayed at the bottom of the modal:
+```
+Total: $ XX.XX
+```
+
+## Quantity Adjustment
+
+Before adding to cart, set your desired quantity:
+
+- **− button**: Decrease quantity (minimum: 1)
+- **+ button**: Increase quantity (no maximum)
+- Quantity display in the middle (read-only)
+- Total price updates automatically
+
+## Completing Your Customization
+
+<Steps>
+  <Step title="Make All Selections">
+    Choose temperature (drinks only), size, milk type (drinks only), and extras (drinks only). All options default to the first available choice.
+  </Step>
+  
+  <Step title="Add Optional Notes">
+    Enter any special instructions in the "Notas adicionales" field if needed.
+  </Step>
+  
+  <Step title="Set Quantity">
+    Use the +/− buttons to adjust how many you want.
+  </Step>
+  
+  <Step title="Review Total">
+    Check the total price at the bottom of the modal.
+  </Step>
+  
+  <Step title="Add to Cart">
+    Click **"AGREGAR"** to add the customized item to your cart, or **"CANCELAR"** to close without adding.
+  </Step>
+</Steps>
+
+## Customization Flow Example
+
+Here's a complete example for ordering a Latte Vainilla:
+
+1. **Click** on Latte Vainilla product card
+2. **Select Temperature**: Caliente (Hot)
+3. **Select Size**: Mediano (16 oz.) - $60.00
+4. **Select Milk**: Avena (Oat milk) - +$17.00
+5. **Select Extra**: Espresso shot - +$8.00
+6. **Add Note**: "Extra hot please"
+7. **Set Quantity**: 2
+8. **Total**: ($60.00 + $17.00 + $8.00) × 2 = **$170.00**
+9. **Click**: AGREGAR
+
+<Warning>
+  Make sure to select options that are compatible with your chosen temperature. The interface automatically shows only valid size options based on temperature.
+</Warning>
+
+## Tips for Best Results
+
+<CardGroup cols={2}>
+  <Card title="Try Different Combinations" icon="flask">
+    Experiment with different milk types and extras to discover your perfect drink.
+  </Card>
+  
+  <Card title="Check Availability" icon="circle-check">
+    Some drinks aren't available in all temperatures or sizes. The interface only shows valid options.
+  </Card>
+  
+  <Card title="Use Notes Wisely" icon="message">
+    Add specific preferences, but keep them reasonable and clear.
+  </Card>
+  
+  <Card title="Review Before Adding" icon="eye">
+    Double-check your selections and the total price before clicking AGREGAR.
+  </Card>
+</CardGroup>

@@ -1,0 +1,298 @@
+---
+title: Shopping Cart System
+description: Documentation of the shopping cart functionality including customization options and localStorage persistence
+icon: "cart-shopping"
+---
+
+The shopping cart system manages product selection, customization, quantity management, and order persistence. All cart data is stored in `localStorage` to maintain state across page navigations.
+
+## Customization Options
+
+When adding drinks or desserts to the cart, customers can customize their order with various options:
+
+### Size Options
+
+<Tabs>
+  <Tab title="Drinks">
+    Drink sizes vary by temperature and product:
+    
+    ```javascript
+    const sizeNames = {
+      ch: 'Chico (14 oz.)',
+      md: 'Mediano (16 oz.)',
+      lg: 'Grande (20 oz.)'
+    };
+    ```
+    
+    Not all drinks are available in all sizes. For example:
+    - **Espresso** and **Affogato**: Only available in small (ch)
+    - **Frappés**: Typically only medium (md) and large (lg)
+    - **Hot drinks**: All three sizes usually available
+  </Tab>
+  
+  <Tab title="Desserts">
+    Desserts have two size options:
+    
+    ```javascript
+    const sizeNames = {
+      slice: 'Rebanada',
+      full: 'Entero'
+    };
+    ```
+    
+    Example pricing:
+    - **Slice (Rebanada)**: $65.00
+    - **Full (Entero)**: $105.00
+  </Tab>
+</Tabs>
+
+### Temperature Options
+
+Drinks can be prepared in three different temperature styles:
+
+<CardGroup cols={3}>
+  <Card title="Caliente" icon="fire">
+    Traditional hot preparation
+  </Card>
+  <Card title="A las rocas" icon="cube">
+    Served over ice
+  </Card>
+  <Card title="Frappé" icon="blender">
+    Blended frozen drink
+  </Card>
+</CardGroup>
+
+```javascript ~/workspace/source/src/js/ui/productModalLoader.js
+const temperatureNames = {
+  hot: 'Caliente',
+  rocks: 'A las rocas',
+  frappe: 'Frappé'
+}
+```
+
+### Milk Options
+
+Customers can choose from 7 different milk types, each with different pricing:
+
+```javascript ~/workspace/source/src/js/db/db.js
+export const milks = [
+  { id: 1, name: "Regular", price: "0.00" },
+  { id: 2, name: "Deslactosada", price: "8.00" },
+  { id: 3, name: "Light", price: "8.00" },
+  { id: 4, name: "Almendras", price: "10.00" },
+  { id: 5, name: "Avena", price: "17.00" },
+  { id: 6, name: "Soya", price: "10.00" },
+  { id: 7, name: "Coco", price: "10.00" }
+]
+```
+
+<Note>
+  **Regular milk is included at no extra charge**. Alternative milks add $8-$17 to the total price.
+</Note>
+
+### Extras & Toppings
+
+Customers can add premium extras to their drinks:
+
+```javascript ~/workspace/source/src/js/db/db.js
+export const extras = [
+  { id: 0, price: "0.00", name: "Sin extras" },
+  { id: 1, price: "8.00", name: "Espresso" },
+  { id: 2, price: "8.00", name: "Saborizante" },
+  { id: 3, price: "15.00", name: "Bobba/Tapioca" },
+  { id: 4, price: "15.00", name: "Nieve de vainilla" },
+  { id: 5, price: "20.00", name: "Cheese foam" },
+  { id: 6, price: "15.00", name: "Foam - Fresa" },
+  { id: 7, price: "15.00", name: "Foam - Coco" },
+  { id: 8, price: "15.00", name: "Foam - Vainilla" },
+  { id: 9, price: "15.00", name: "Foam - Miel" }
+]
+```
+
+## Cart Functionality
+
+### Adding Items to Cart
+
+When a customer clicks "Add to Cart", the system captures all customization options:
+
+```javascript ~/workspace/source/src/js/ui/cartManagerDesserts.js
+const producto = {
+  nombre,
+  precio,
+  imagen,
+  cantidad,
+  size: sizeLabel,
+  temperatura,
+  leche,
+  extra,
+  notas
+};
+
+// Check if item with same customization exists
+const existente = cart.find(item =>
+  item.nombre === producto.nombre &&
+  item.size === producto.size &&
+  item.temperatura === producto.temperatura &&
+  item.leche === producto.leche &&
+  item.extra === producto.extra &&
+  item.notas === producto.notas
+);
+
+if (existente) {
+  existente.cantidad += producto.cantidad;
+} else {
+  cart.push(producto);
+}
+```
+
+<Warning>
+  Items are only merged if **all customization options match exactly**. A medium latte with almond milk is treated as a different item from a medium latte with regular milk.
+</Warning>
+
+### Price Calculation
+
+The total price is calculated dynamically based on all selected options:
+
+<Accordion title="Drink Price Calculation">
+  ```javascript
+  function updateTotalPrice() {
+    const sizePrice = Number(document.querySelector('input[name="size"]:checked').value)
+    const milkPrice = Number(document.querySelector('input[name="milk"]:checked').value)
+    const extrasPrice = Number(document.querySelector('input[name="extra"]:checked').value)
+    
+    basePrice = Number(sizePrice) || 0;
+    
+    const cantidad = parseInt(inputCantidad.value) || 1;
+    const total = (basePrice + milkPrice + extrasPrice) * cantidad;
+    modalTotalDinamico.textContent = `$ ${total.toFixed(2)}`;
+  }
+  ```
+  
+  **Formula**: `(Base Price + Milk Upcharge + Extra Cost) × Quantity`
+</Accordion>
+
+<Accordion title="Dessert Price Calculation">
+  ```javascript
+  function updateTotalPriceDessert() {
+    const sizePrice = Number(document.querySelector('input[name="size"]:checked').value)
+    const cantidad = parseInt(inputCantidad.value) || 1;
+    const total = sizePrice * cantidad;
+    modalTotalDinamico.textContent = `$ ${total.toFixed(2)}`;
+  }
+  ```
+  
+  Desserts have simpler pricing - just size × quantity.
+</Accordion>
+
+### Quantity Management
+
+Customers can adjust quantity with increment/decrement buttons:
+
+```javascript
+btnMas.addEventListener('click', function () {
+  let valorActual = parseInt(inputCantidad.value);
+  inputCantidad.value = valorActual + 1;
+  updateTotalPrice();
+});
+
+btnMenos.addEventListener('click', function () {
+  let valorActual = parseInt(inputCantidad.value);
+  if (valorActual > 1) {
+    inputCantidad.value = valorActual - 1;
+    updateTotalPrice();
+  }
+});
+```
+
+## LocalStorage Persistence
+
+The cart persists across page navigations using `localStorage`:
+
+```javascript ~/workspace/source/src/js/ui/cartManagerDesserts.js
+// Load cart on initialization
+function loadCartFromStorage() {
+  const stored = localStorage.getItem('carrito_temporal');
+  return stored ? JSON.parse(stored) : [];
+}
+
+export const cart = loadCartFromStorage();
+
+// Save cart after each modification
+function saveCartToStorage() {
+  localStorage.setItem('carrito_temporal', JSON.stringify(cart));
+}
+```
+
+<Info>
+  The cart data is stored under the key `carrito_temporal` in localStorage.
+</Info>
+
+## Cart Display
+
+The cart modal displays all items with their customizations:
+
+```javascript
+function renderCart() {
+  cart.forEach((item, index) => {
+    const subtotal = item.precio * item.cantidad;
+    totalGeneral += subtotal;
+
+    const detalles = [
+      item.size,
+      item.temperatura,
+      item.leche,
+      item.extra
+    ].filter(v => v && v.trim() !== '' && v !== 'Sin extras');
+
+    // Render cart item with image, name, details, and subtotal
+  });
+}
+```
+
+### Cart Item Display Features
+
+<CardGroup cols={2}>
+  <Card title="Product Image" icon="image">
+    65x65px thumbnail from the menu database
+  </Card>
+  <Card title="Customization Details" icon="list">
+    Size · Temperature · Milk · Extras (filtered)
+  </Card>
+  <Card title="Quantity Display" icon="hashtag">
+    Shows "x{cantidad}" next to details
+  </Card>
+  <Card title="Notes Support" icon="note-sticky">
+    Optional customer notes in italics
+  </Card>
+</CardGroup>
+
+## Removing Items
+
+Items can be removed with a trash icon button:
+
+```javascript
+const removeBtn = e.target.closest('[data-remove-index]');
+if (removeBtn) {
+  const idx = Number(removeBtn.getAttribute('data-remove-index'));
+  cart.splice(idx, 1);
+  saveCartToStorage();
+  renderCart();
+}
+```
+
+## Cart Counter Badge
+
+The header displays the number of items in the cart:
+
+```javascript
+function updateCartCount() {
+  const countEl = document.getElementById('cartCount');
+  if (countEl) {
+    countEl.innerText = cart.length;
+  }
+}
+```
+
+<Note>
+  The counter shows the number of **unique items**, not total quantity. A cart with 2 lattes (quantity 3 each) shows "2" in the badge.
+</Note>

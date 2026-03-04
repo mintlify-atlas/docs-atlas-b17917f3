@@ -1,0 +1,625 @@
+---
+title: Installation
+description: Detailed installation and setup guide for Lolo's Café
+---
+
+## Overview
+
+This guide provides comprehensive installation instructions for Lolo's Café, including prerequisites, setup steps, development tools, and configuration options.
+
+## System Requirements
+
+### Operating System
+
+Lolo's Café runs on any operating system with a modern web browser:
+
+- Windows 10 or later
+- macOS 10.13 or later
+- Linux (any recent distribution)
+- Chrome OS
+
+### Browser Requirements
+
+<CardGroup cols={2}>
+  <Card title="Recommended Browsers" icon="circle-check">
+    - Google Chrome 90+
+    - Mozilla Firefox 88+
+    - Microsoft Edge 90+
+    - Safari 14+
+  </Card>
+
+  <Card title="Required Browser Features" icon="list-check">
+    - ES6+ JavaScript support
+    - LocalStorage API
+    - Fetch API
+    - CSS Grid and Flexbox
+  </Card>
+</CardGroup>
+
+<Warning>
+  Internet Explorer is not supported due to lack of modern JavaScript features.
+</Warning>
+
+### Required Software
+
+<Steps>
+  <Step title="Git">
+    Required for cloning the repository.
+    
+    **Check if installed:**
+    ```bash
+    git --version
+    ```
+    
+    **Install if needed:**
+    - **Windows:** [Download Git for Windows](https://git-scm.com/download/win)
+    - **macOS:** `brew install git` or use Xcode Command Line Tools
+    - **Linux:** `sudo apt install git` (Ubuntu/Debian) or `sudo yum install git` (CentOS/RHEL)
+  </Step>
+</Steps>
+
+### Optional Development Tools
+
+<Tabs>
+  <Tab title="VS Code + Live Server">
+    **Visual Studio Code** with Live Server extension (Recommended)
+    
+    1. Download [VS Code](https://code.visualstudio.com/)
+    2. Install the [Live Server extension](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer)
+    
+    **Benefits:**
+    - Auto-reload on file changes
+    - Proper CORS handling
+    - Built-in DevTools integration
+  </Tab>
+
+  <Tab title="Python HTTP Server">
+    **Python 3.x** (usually pre-installed on macOS/Linux)
+    
+    **Check installation:**
+    ```bash
+    python --version
+    # or
+    python3 --version
+    ```
+    
+    **Start server:**
+    ```bash
+    python -m http.server 8000
+    # or
+    python3 -m http.server 8000
+    ```
+  </Tab>
+
+  <Tab title="Node.js Static Server">
+    **Node.js and npm** (for `serve` or other static servers)
+    
+    **Install Node.js:**
+    - Download from [nodejs.org](https://nodejs.org/)
+    - Verify: `node --version && npm --version`
+    
+    **Use serve:**
+    ```bash
+    npx serve
+    ```
+    
+    **Or http-server:**
+    ```bash
+    npx http-server
+    ```
+  </Tab>
+</Tabs>
+
+## Installation Steps
+
+### 1. Clone the Repository
+
+<Steps>
+  <Step title="Open terminal">
+    Open your terminal, command prompt, or Git Bash.
+  </Step>
+
+  <Step title="Navigate to desired directory">
+    ```bash
+    cd ~/Projects  # or your preferred location
+    ```
+  </Step>
+
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/Antonio-Amaro/proyecto-lolos-cafe.git
+    ```
+    
+    This creates a `proyecto-lolos-cafe` folder with all project files.
+  </Step>
+
+  <Step title="Enter project directory">
+    ```bash
+    cd proyecto-lolos-cafe
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  **For Contributors:** Fork the repository first, then clone your fork:
+  ```bash
+  git clone https://github.com/YOUR_USERNAME/proyecto-lolos-cafe.git
+  ```
+</Tip>
+
+### 2. Verify Project Structure
+
+After cloning, verify the project structure:
+
+```
+proyecto-lolos-cafe/
+├── index.html              # Main entry point
+├── README.md               # Project documentation
+├── src/
+│   ├── js/                # JavaScript modules
+│   │   ├── models/       # Product data models
+│   │   ├── services/     # API services
+│   │   ├── controllers/  # Business logic
+│   │   ├── ui/          # UI management
+│   │   ├── validators/  # Form validation
+│   │   ├── utils/       # Helper functions
+│   │   ├── admin/       # Admin functionality
+│   │   └── db/          # Data storage
+│   ├── styles/          # CSS files
+│   │   └── main.css     # Main stylesheet
+│   └── components/      # HTML components
+│       ├── header.html
+│       ├── footer.html
+│       ├── sidebar-nav.html
+│       └── cart-modal.html
+├── menu/                # Menu pages
+│   ├── with-coffee.html
+│   ├── without-coffee.html
+│   ├── desserts.html
+│   └── delivery-method.html
+├── admin/               # Admin panel
+│   ├── dashboard.html
+│   ├── products.html
+│   ├── orders.html
+│   ├── users.html
+│   └── configuration.html
+├── UI/                  # Additional pages
+│   ├── menu.html
+│   ├── about-us.html
+│   ├── contact.html
+│   ├── faqs.html
+│   ├── account.html
+│   └── privacy-policy.html
+├── login/
+│   └── login.html
+├── signup/
+│   └── signup.html
+└── public/             # Static assets
+    ├── images/
+    └── icons/
+```
+
+### 3. Choose a Server Method
+
+<Tabs>
+  <Tab title="Method 1: VS Code Live Server (Recommended)">
+    <Steps>
+      <Step title="Open project in VS Code">
+        ```bash
+        code .
+        ```
+        Or: File → Open Folder → Select `proyecto-lolos-cafe`
+      </Step>
+
+      <Step title="Start Live Server">
+        - Right-click on `index.html` in the Explorer sidebar
+        - Select "Open with Live Server"
+        
+        OR
+        
+        - Click "Go Live" in the VS Code status bar (bottom right)
+      </Step>
+
+      <Step title="Access the application">
+        The application opens automatically at `http://localhost:5500`
+        
+        If not, navigate to the URL shown in VS Code's output panel.
+      </Step>
+    </Steps>
+
+    <Check>
+      **Success indicators:**
+      - Homepage loads with weather data
+      - Header and footer components visible
+      - Navigation menu functional
+      - Cart icon displays in header
+    </Check>
+  </Tab>
+
+  <Tab title="Method 2: Python HTTP Server">
+    <Steps>
+      <Step title="Ensure you're in project directory">
+        ```bash
+        pwd  # Should show path ending in proyecto-lolos-cafe
+        ```
+      </Step>
+
+      <Step title="Start Python server">
+        ```bash
+        python -m http.server 8000
+        ```
+        
+        Or on some systems:
+        ```bash
+        python3 -m http.server 8000
+        ```
+      </Step>
+
+      <Step title="Open in browser">
+        Navigate to: `http://localhost:8000`
+      </Step>
+
+      <Step title="Stop server">
+        Press `Ctrl + C` in the terminal when done.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Method 3: Node.js Serve">
+    <Steps>
+      <Step title="Start serve (no installation needed)">
+        ```bash
+        npx serve
+        ```
+        
+        The first run may take a moment to download the package.
+      </Step>
+
+      <Step title="Follow terminal instructions">
+        Serve will display the local URL, typically:
+        - Local: `http://localhost:3000`
+        - Network: `http://192.168.x.x:3000`
+      </Step>
+
+      <Step title="Open in browser">
+        Navigate to the displayed local URL.
+      </Step>
+    </Steps>
+
+    <Tip>
+      You can specify a port:
+      ```bash
+      npx serve -p 8080
+      ```
+    </Tip>
+  </Tab>
+
+  <Tab title="Method 4: Direct File Opening (Limited)">
+    <Warning>
+      This method has limitations due to CORS restrictions. Some features may not work.
+    </Warning>
+
+    <Steps>
+      <Step title="Locate index.html">
+        Navigate to the project folder in your file explorer.
+      </Step>
+
+      <Step title="Open with browser">
+        - **Windows:** Right-click → Open with → Choose browser
+        - **macOS:** Right-click → Open With → Choose browser
+        - **Linux:** Right-click → Open With → Choose browser
+        
+        Or simply double-click `index.html`
+      </Step>
+    </Steps>
+
+    **Known limitations:**
+    - Header/footer components may not load
+    - Weather API calls may fail
+    - Some module imports may not work
+  </Tab>
+</Tabs>
+
+## Configuration
+
+### Weather API Setup
+
+The application uses the Open-Meteo API for weather data. **No API key is required**—it works out of the box.
+
+**Default location:** Valle del Carrizo, Sinaloa, Mexico
+
+<Accordion title="Change weather location (optional)">
+  To display weather for a different location:
+
+  1. Open `/src/js/services/weatherService.js`
+  2. Modify the `cafeLocation` object:
+
+  ```javascript
+  const cafeLocation = {
+    latitude: YOUR_LATITUDE,   // e.g., 26.268723
+    longitude: YOUR_LONGITUDE  // e.g., -109.040001
+  };
+  ```
+
+  3. Save and reload the page
+
+  **Find coordinates:**
+  - Use [Google Maps](https://www.google.com/maps): Right-click location → Click coordinates
+  - Or use [LatLong.net](https://www.latlong.net/)
+</Accordion>
+
+### Browser Configuration
+
+<AccordionGroup>
+  <Accordion title="Enable localStorage">
+    The application requires localStorage for cart persistence.
+
+    **Verify localStorage is enabled:**
+    1. Open browser DevTools (F12)
+    2. Go to Console tab
+    3. Type: `localStorage.setItem('test', '1')`
+    4. If no error appears, localStorage is enabled
+
+    **Enable if blocked:**
+    - **Chrome:** Settings → Privacy and security → Cookies → Allow all cookies
+    - **Firefox:** Settings → Privacy & Security → History → Use custom settings → Accept cookies
+  </Accordion>
+
+  <Accordion title="Allow external API calls">
+    For weather data, ensure your browser allows API requests:
+
+    - Most browsers allow this by default
+    - Ad blockers may interfere—whitelist `localhost` or `api.open-meteo.com`
+    - Check browser console for blocked requests
+  </Accordion>
+
+  <Accordion title="Enable JavaScript">
+    Ensure JavaScript is enabled (required):
+
+    - **Chrome:** Settings → Privacy and security → Site settings → JavaScript → Allowed
+    - **Firefox:** Settings → Privacy & Security → Permissions → uncheck "Enable JavaScript"
+  </Accordion>
+</AccordionGroup>
+
+## Development Setup
+
+### Git Configuration for Contributors
+
+If you plan to contribute to the project:
+
+<Steps>
+  <Step title="Set up Git identity">
+    ```bash
+    git config user.name "Your Name"
+    git config user.email "your.email@example.com"
+    ```
+  </Step>
+
+  <Step title="Create a feature branch">
+    ```bash
+    git checkout -b feature/your-feature-name
+    ```
+    
+    **Branch naming conventions:**
+    - Features: `feature/feature-name`
+    - Bug fixes: `fix/bug-description`
+    - Updates: `update/component-name`
+  </Step>
+
+  <Step title="Never push directly to main">
+    The project uses pull request workflow. Always:
+    1. Work in a feature branch
+    2. Commit your changes
+    3. Push to your branch
+    4. Create a pull request for team review
+  </Step>
+</Steps>
+
+<Warning>
+  **Direct pushes to `main` branch are prohibited.** All changes must go through pull request review.
+</Warning>
+
+### Coding Conventions
+
+Follow these conventions when contributing:
+
+```javascript
+// File names: kebab-case
+// cart-manager.js ✓
+// cartManager.js ✗
+
+// Variables and functions: camelCase
+const productPrice = 50.00;  // ✓
+const product_price = 50.00; // ✗
+
+function calculateTotal() {  // ✓
+  // ...
+}
+
+function calculate_total() {  // ✗
+  // ...
+}
+
+// Constants: UPPER_SNAKE_CASE (optional)
+const API_URL = 'https://api.example.com';  // ✓
+```
+
+**File and folder naming:**
+- Use `kebab-case` for all files and folders
+- Example: `product-service.js`, `menu-items/`
+
+## Verification
+
+### Post-Installation Checklist
+
+Verify your installation is working correctly:
+
+<Steps>
+  <Step title="Homepage loads">
+    <Check>Homepage displays with hero banner, carousel, and sections</Check>
+  </Step>
+
+  <Step title="Weather integration works">
+    <Check>Weather icon and temperature appear in hero section</Check>
+    <Check>Location shows "Valle del Carrizo"</Check>
+  </Step>
+
+  <Step title="Navigation functions">
+    <Check>Header and footer components load</Check>
+    <Check>Menu links navigate to correct pages</Check>
+    <Check>Cart icon visible in header</Check>
+  </Step>
+
+  <Step title="Menu system works">
+    <Check>Menu categories page loads at `/UI/menu.html`</Check>
+    <Check>Product pages display drinks and desserts</Check>
+    <Check>Product modals open with customization options</Check>
+  </Step>
+
+  <Step title="Cart functionality">
+    <Check>Can add items to cart</Check>
+    <Check>Cart count updates</Check>
+    <Check>Cart modal opens and shows items</Check>
+    <Check>Cart persists after page reload</Check>
+  </Step>
+
+  <Step title="Admin panel accessible">
+    <Check>Dashboard loads at `/admin/dashboard.html`</Check>
+    <Check>Products page shows management interface</Check>
+  </Step>
+</Steps>
+
+### Browser Developer Tools
+
+Use DevTools to verify everything is working:
+
+<Tabs>
+  <Tab title="Console">
+    **Open:** Press `F12` or `Ctrl+Shift+I` (Windows/Linux) or `Cmd+Option+I` (macOS)
+    
+    **Check for:**
+    - ✅ No red errors
+    - ✅ Weather service logs showing successful API call
+    - ✅ Component loading messages
+    
+    **Common warnings (safe to ignore):**
+    - Bootstrap CSS warnings
+    - Third-party script notifications
+  </Tab>
+
+  <Tab title="Network">
+    **Open:** DevTools → Network tab
+    
+    **Verify:**
+    - CSS files load (status 200)
+    - JavaScript modules load
+    - Weather API request succeeds
+    - Component HTML files load
+    
+    **Troubleshoot 404 errors:**
+    - Check file paths in error messages
+    - Verify files exist in project structure
+  </Tab>
+
+  <Tab title="Application">
+    **Open:** DevTools → Application tab
+    
+    **Check localStorage:**
+    - Storage → Local Storage → `http://localhost:port`
+    - Should show `carrito_temporal` after adding items to cart
+    - Product data may also be stored here
+  </Tab>
+</Tabs>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Port already in use">
+    **Error:** `Address already in use` or `Port 8000 is already in use`
+    
+    **Solutions:**
+    1. Use a different port:
+       - Python: `python -m http.server 8080`
+       - Serve: `npx serve -p 8080`
+    
+    2. Find and stop the process using the port:
+       - **Windows:** `netstat -ano | findstr :8000`
+       - **macOS/Linux:** `lsof -ti:8000 | xargs kill -9`
+  </Accordion>
+
+  <Accordion title="Git clone fails">
+    **Error:** Authentication failed or permission denied
+    
+    **Solutions:**
+    1. Ensure Git is installed: `git --version`
+    2. Check internet connection
+    3. Try HTTPS instead of SSH:
+       ```bash
+       git clone https://github.com/Antonio-Amaro/proyecto-lolos-cafe.git
+       ```
+    4. If still fails, download ZIP from GitHub and extract
+  </Accordion>
+
+  <Accordion title="Styles not loading">
+    **Issue:** Page appears unstyled or broken
+    
+    **Solutions:**
+    1. Check browser console for CSS 404 errors
+    2. Verify Bootstrap CDN is accessible
+    3. Clear browser cache: `Ctrl+Shift+Delete`
+    4. Ensure using a local server (not direct file opening)
+    5. Check `/src/styles/main.css` exists
+  </Accordion>
+
+  <Accordion title="Components not loading">
+    **Issue:** Header/footer missing or empty
+    
+    **Solutions:**
+    1. **Must use a local server** (not direct file opening)
+    2. Verify component files in `/src/components/`:
+       - `header.html`
+       - `footer.html`
+       - `sidebar-nav.html`
+       - `cart-modal.html`
+    3. Check `loadComponents.js` is loading
+    4. Check browser console for fetch errors
+  </Accordion>
+
+  <Accordion title="Weather not displaying">
+    **Issue:** Weather shows "-- °C" or doesn't update
+    
+    **Solutions:**
+    1. Ensure internet connection is active
+    2. Check browser console for API errors
+    3. Verify no ad blocker is blocking `api.open-meteo.com`
+    4. Confirm CORS is not blocking request (use local server)
+    5. Test API directly: Visit https://api.open-meteo.com/v1/forecast?latitude=26.27&longitude=-109.04&current_weather=true
+  </Accordion>
+
+  <Accordion title="Cart not persisting">
+    **Issue:** Cart empties after page reload
+    
+    **Solutions:**
+    1. Verify localStorage is enabled in browser
+    2. Check DevTools → Application → Local Storage
+    3. Ensure browser is not in private/incognito mode
+    4. Try clearing localStorage and re-adding items
+    5. Check browser console for localStorage errors
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start Guide" icon="rocket" href="/quickstart">
+    Learn how to explore features and test the application
+  </Card>
+
+  <Card title="GitHub Repository" icon="github">
+    Visit the [official repository](https://github.com/Antonio-Amaro/proyecto-lolos-cafe) for source code and issues
+  </Card>
+</CardGroup>
+
+<Note>
+  **Need Help?** Check the project's README.md file or the FAQ section at `/UI/faqs.html` for additional guidance.
+</Note>

@@ -1,80 +1,255 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick Start
+description: Get Lolo's Café running locally in 5 minutes
 ---
 
-## Get started in three steps
+## Get Started in 5 Minutes
 
-Get your documentation site running locally and make your first customization.
+This guide will help you get Lolo's Café up and running on your local machine quickly. The application is a static frontend that runs directly in your browser—no build process or server required.
 
-### Step 1: Set up your local environment
+## Prerequisites Check
+
+Before starting, ensure you have:
+
+<Check>
+  A modern web browser (Chrome, Firefox, Safari, or Edge)
+</Check>
+<Check>
+  Git installed on your system
+</Check>
+<Check>
+  (Optional) A local development server like Live Server
+</Check>
+
+<Note>
+  Lolo's Café is a frontend-only application. You don't need Node.js, npm, or any backend services to run it locally.
+</Note>
+
+## Step 1: Clone the Repository
+
+Open your terminal and clone the Lolo's Café repository:
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/Antonio-Amaro/proyecto-lolos-cafe.git
+    ```
+  </Step>
+
+  <Step title="Navigate to the project directory">
+    ```bash
+    cd proyecto-lolos-cafe
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  If you want to contribute to the project or make your own modifications, consider forking the repository first before cloning.
+</Tip>
+
+## Step 2: Open in Browser
+
+You have two options to run the application:
+
+### Option A: Direct Browser Opening (Simple)
+
+<Steps>
+  <Step title="Locate index.html">
+    Navigate to the project folder and find the `index.html` file in the root directory.
+  </Step>
+
+  <Step title="Open in browser">
+    Double-click `index.html` or right-click and select "Open with" your preferred browser.
+  </Step>
+</Steps>
+
+<Warning>
+  Some features like component loading and weather API may not work correctly when opening files directly due to CORS restrictions. For full functionality, use Option B.
+</Warning>
+
+### Option B: Using Live Server (Recommended)
+
+For the best development experience with full functionality:
+
+<Steps>
+  <Step title="Install Live Server">
+    If using VS Code, install the [Live Server extension](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer).
+    
+    For other editors, you can use any static file server like:
+    - Python: `python -m http.server 8000`
+    - Node.js: `npx serve`
+  </Step>
+
+  <Step title="Start the server">
+    **VS Code:**
+    - Right-click on `index.html`
+    - Select "Open with Live Server"
+    
+    **Python:**
+    ```bash
+    python -m http.server 8000
+    ```
+    Then open `http://localhost:8000` in your browser.
+    
+    **Node.js:**
+    ```bash
+    npx serve
+    ```
+    Follow the terminal output for the local URL.
+  </Step>
+
+  <Step title="Access the application">
+    The application should automatically open in your browser. If not, navigate to the URL shown in the terminal (typically `http://localhost:5500` for Live Server).
+  </Step>
+</Steps>
+
+## Step 3: Explore the Features
+
+Now that Lolo's Café is running, here's what you can explore:
+
+### Customer Experience
 
 <AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
+  <Accordion title="Browse the Menu">
+    1. Click "EXPLORA NUESTRO MENÚ" on the homepage
+    2. Choose from three categories:
+       - **Con café** - 17 coffee-based drinks (lattes, espressos, cold brew)
+       - **Sin café** - 25 non-coffee options (matcha, chai, refreshers, sodas)
+       - **Postres** - 12 desserts (cheesecakes, brownies, traditional pastries)
+    3. Click any product to view details and customization options
   </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
+
+  <Accordion title="Customize and Add to Cart">
+    1. Select a product from any menu category
+    2. Choose your preferences:
+       - **Size:** Chico (small), Mediano (medium), Grande (large)
+       - **Temperature:** Caliente (hot), Rocks (iced), Frappé
+       - **Milk:** Regular, Deslactosada, Almendras, Avena, Soya, Coco
+       - **Extras:** Espresso shot, Boba/Tapioca, Cheese foam, Flavor foams
+    3. Add quantity and optional notes
+    4. Click "Agregar al Carrito"
+    5. View your cart by clicking the cart icon in the header
+  </Accordion>
+
+  <Accordion title="Check the Weather">
+    The homepage hero section displays real-time weather for Valle del Carrizo, Sinaloa (the café's location). The weather data updates automatically using the Open-Meteo API.
+  </Accordion>
+
+  <Accordion title="Create an Account">
+    1. Navigate to the login section
+    2. Click "REGÍSTRATE AHORA" or go to `/signup/signup.html`
+    3. Fill in your details
+    4. Access the loyalty program features
   </Accordion>
 </AccordionGroup>
 
-### Step 2: Deploy your changes
+### Admin Panel
 
 <AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Accordion title="Access the Dashboard">
+    Navigate to `/admin/dashboard.html` to view:
+    - Daily sales summary
+    - Order status (new, in preparation, completed)
+    - Best-selling products by week
+    - Order history
+  </Accordion>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Accordion title="Manage Products">
+    1. Go to `/admin/products.html`
+    2. Add new drinks or desserts
+    3. Edit existing products
+    4. Set pricing, sizes, and customization options
+    5. Toggle product availability
+    6. Mark items as promotional
+  </Accordion>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
+  <Accordion title="View Orders">
+    Navigate to `/admin/orders.html` to manage customer orders and track their status through the preparation pipeline.
   </Accordion>
 </AccordionGroup>
 
-### Step 3: Go live
+## Testing Key Features
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
+Here are some things to try:
 
 <CardGroup cols={2}>
+  <Card title="Test the Cart" icon="cart-shopping">
+    1. Add multiple items with different configurations
+    2. Verify cart persistence by refreshing the page
+    3. Remove items and check total calculations
+  </Card>
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+  <Card title="Check Responsive Design" icon="mobile">
+    1. Resize your browser window
+    2. Test on mobile viewport (DevTools > Device Toolbar)
+    3. Verify navigation and layout adapt correctly
+  </Card>
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+  <Card title="Explore Weather Integration" icon="cloud">
+    1. View the homepage hero banner
+    2. Check the weather icon and temperature
+    3. Open browser DevTools > Network to see API calls
+  </Card>
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+  <Card title="Test Admin Features" icon="gear">
+    1. Create a new product
+    2. Edit product details
+    3. Check localStorage for data persistence
+  </Card>
+</CardGroup>
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+## Troubleshooting
 
+<AccordionGroup>
+  <Accordion title="Weather not loading">
+    **Issue:** Weather section shows "-- °C"
+    
+    **Solution:**
+    - Ensure you're using a local server (Live Server or equivalent)
+    - Check browser console for CORS errors
+    - Verify internet connection for Open-Meteo API access
+  </Accordion>
+
+  <Accordion title="Components not loading (header/footer missing)">
+    **Issue:** Header or footer sections are empty
+    
+    **Solution:**
+    - Make sure you're using a local development server
+    - Check that component files exist in `/src/components/`
+    - Verify the `loadComponents.js` script is running
+  </Accordion>
+
+  <Accordion title="Cart not persisting">
+    **Issue:** Cart items disappear after page reload
+    
+    **Solution:**
+    - Check browser console for localStorage errors
+    - Ensure browser allows localStorage
+    - Clear cache and try again
+  </Accordion>
+
+  <Accordion title="Styles not loading">
+    **Issue:** Page appears unstyled
+    
+    **Solution:**
+    - Verify Bootstrap CDN is accessible
+    - Check `/src/styles/main.css` exists
+    - Look for 404 errors in browser DevTools Network tab
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Installation Guide" icon="download" href="/installation">
+    Learn about detailed setup, browser requirements, and development tools
+  </Card>
+
+  <Card title="Contributing" icon="code-branch">
+    Read about the project's collaboration workflow and coding conventions (see README.md)
+  </Card>
 </CardGroup>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Remember: This project is for educational purposes only. Follow the collaboration guidelines if you plan to contribute changes.
 </Note>

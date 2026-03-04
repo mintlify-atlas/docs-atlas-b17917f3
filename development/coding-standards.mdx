@@ -1,0 +1,632 @@
+---
+title: "Coding Standards"
+description: "Code style rules and naming conventions for Lolo's Café"
+---
+
+## Overview
+
+Following consistent coding standards ensures our codebase remains readable, maintainable, and professional. These conventions are enforced across the entire Lolo's Café project.
+
+<Note>
+All team members are expected to follow these standards. Code reviews will check for compliance.
+</Note>
+
+## Naming Conventions
+
+### kebab-case: Files and Routes
+
+All file names and directory paths use kebab-case (lowercase with hyphens):
+
+<CodeGroup>
+
+```text HTML Files
+✅ Correct:
+about-us.html
+shopping-cart.html
+privacy-policy.html
+admin-configuration.html
+
+❌ Incorrect:
+AboutUs.html
+shoppingCart.html
+privacy_policy.html
+AdminConfiguration.html
+```
+
+```text CSS Files
+✅ Correct:
+menu-cards.css
+shopping-cart.css
+admin-users.css
+
+❌ Incorrect:
+MenuCards.css
+shoppingCart.css
+admin_users.css
+```
+
+```text JavaScript Files
+✅ Correct:
+load-components.js
+cart-sync.js
+weather-service.js
+product-modal-loader.js
+
+❌ Incorrect:
+loadComponents.js
+cartSync.js
+WeatherService.js
+ProductModalLoader.js
+```
+
+</CodeGroup>
+
+### camelCase: Variables and Functions
+
+All JavaScript variables, functions, and parameters use camelCase:
+
+<CodeGroup>
+
+```javascript Variables
+✅ Correct:
+const typeOfProducts = 'desserts';
+const contenedor = document.getElementById('products-container');
+const heroImage = document.querySelector('#hero-image');
+let weatherTemp = 25;
+
+❌ Incorrect:
+const type_of_products = 'desserts';
+const Contenedor = document.getElementById('products-container');
+const hero-image = document.querySelector('#hero-image');
+let weather_temp = 25;
+```
+
+```javascript Functions
+✅ Correct:
+function renderMenu() { ... }
+function loadComponents() { ... }
+function validateContactDetails() { ... }
+const getCurrentDate = () => { ... };
+
+❌ Incorrect:
+function render_menu() { ... }
+function LoadComponents() { ... }
+function validate-contact-details() { ... }
+const get_current_date = () => { ... };
+```
+
+```javascript Parameters
+✅ Correct:
+function addToCart(productId, quantity) { ... }
+function updatePrice(basePrice, discount) { ... }
+
+❌ Incorrect:
+function addToCart(product_id, quantity) { ... }
+function updatePrice(base_price, discount) { ... }
+```
+
+</CodeGroup>
+
+### PascalCase: Classes and Constructors
+
+Class names and constructor functions use PascalCase:
+
+```javascript
+✅ Correct:
+class Product { ... }
+class ProductController { ... }
+class WeatherService { ... }
+
+❌ Incorrect:
+class product { ... }
+class productController { ... }
+class weather_service { ... }
+```
+
+### UPPER_SNAKE_CASE: Constants
+
+Constants use uppercase with underscores:
+
+```javascript
+✅ Correct:
+const MAX_CART_ITEMS = 50;
+const API_BASE_URL = 'https://api.example.com';
+const DEFAULT_TIMEOUT = 5000;
+
+❌ Incorrect:
+const maxCartItems = 50;
+const apiBaseUrl = 'https://api.example.com';
+const default-timeout = 5000;
+```
+
+## File Organization
+
+### Directory Structure
+
+Organize files by type and purpose:
+
+```
+src/
+├── components/        # Reusable HTML components
+├── js/
+│   ├── admin/        # Admin-specific functionality
+│   ├── controllers/  # Business logic
+│   ├── db/           # Data and mock databases
+│   ├── models/       # Data models
+│   ├── services/     # External services
+│   ├── ui/           # UI rendering
+│   ├── utils/        # Utility functions
+│   └── validators/   # Input validation
+└── styles/
+    ├── base/         # Base styles
+    ├── components/   # Component styles
+    ├── layout/       # Layout styles
+    └── pages/        # Page-specific styles
+```
+
+### Import Organization
+
+Order imports logically:
+
+```javascript
+// 1. External libraries (if any)
+import bootstrap from 'bootstrap';
+
+// 2. Database and data
+import { desserts, drinksWithCoffee, drinksWithoutCoffee } from '../db/db.js';
+
+// 3. Models
+import { Product } from '../models/Product.js';
+
+// 4. Services
+import { weatherService } from '../services/weatherService.js';
+
+// 5. Utilities
+import { formatPrice } from '../utils/formatters.js';
+```
+
+## HTML Standards
+
+### Semantic HTML
+
+Use semantic HTML5 elements:
+
+```html
+✅ Correct:
+<header>
+  <nav>...</nav>
+</header>
+<main>
+  <section class="hero-banner">...</section>
+  <article>...</article>
+</main>
+<footer>...</footer>
+
+❌ Incorrect:
+<div class="header">
+  <div class="nav">...</div>
+</div>
+<div class="main">
+  <div class="hero-banner">...</div>
+</div>
+```
+
+### Attribute Order
+
+Follow consistent attribute ordering:
+
+```html
+<element
+  class="..."
+  id="..."
+  data-*="..."
+  src="..."
+  alt="..."
+  aria-*="..."
+  type="..."
+  href="..."
+>
+```
+
+### Class Naming
+
+Use kebab-case for CSS classes:
+
+```html
+✅ Correct:
+<div class="product-card">
+  <div class="card-body">
+    <h6 class="card-title">...</h6>
+  </div>
+</div>
+
+❌ Incorrect:
+<div class="productCard">
+  <div class="card_body">
+    <h6 class="CardTitle">...</h6>
+  </div>
+</div>
+```
+
+## CSS Standards
+
+### File Naming
+
+Match CSS files to their purpose:
+
+```
+styles/
+├── base/
+│   ├── _variables.css    # Prefix partials with underscore
+│   ├── _reset.css
+│   └── _global.css
+├── components/
+│   ├── _buttons.css
+│   ├── _cards.css
+│   └── _forms.css
+├── layout/
+│   ├── _header.css
+│   └── _footer.css
+└── pages/
+    ├── home.css
+    ├── menu.css
+    └── admin.css
+```
+
+### CSS Class Structure
+
+Use BEM-inspired naming where appropriate:
+
+```css
+/* Block */
+.product-card { }
+
+/* Element */
+.product-card__image { }
+.product-card__title { }
+.product-card__price { }
+
+/* Modifier */
+.product-card--featured { }
+.product-card--sold-out { }
+```
+
+### Property Organization
+
+Group related properties:
+
+```css
+.element {
+  /* Positioning */
+  position: relative;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  
+  /* Display & Box Model */
+  display: flex;
+  width: 100%;
+  padding: 1rem;
+  margin: 0 auto;
+  
+  /* Typography */
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  
+  /* Visual */
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  
+  /* Animation */
+  transition: all 0.3s ease;
+}
+```
+
+## JavaScript Standards
+
+### ES6+ Features
+
+Use modern JavaScript features:
+
+<CodeGroup>
+
+```javascript Arrow Functions
+✅ Correct:
+const renderMenu = () => { ... };
+products.forEach(product => { ... });
+
+❌ Avoid:
+const renderMenu = function() { ... };
+products.forEach(function(product) { ... });
+```
+
+```javascript Template Literals
+✅ Correct:
+const card = `
+  <div class="card">
+    <h6>${product.name}</h6>
+    <span>$${product.price.toFixed(2)}</span>
+  </div>
+`;
+
+❌ Avoid:
+const card = '<div class="card">' +
+  '<h6>' + product.name + '</h6>' +
+  '<span>$' + product.price.toFixed(2) + '</span>' +
+  '</div>';
+```
+
+```javascript Destructuring
+✅ Correct:
+const { desserts, drinksWithCoffee } = require('./db.js');
+const { name, price, description } = product;
+
+❌ Avoid:
+const db = require('./db.js');
+const desserts = db.desserts;
+const name = product.name;
+const price = product.price;
+```
+
+```javascript Const/Let
+✅ Correct:
+const maxItems = 10;  // Won't change
+let currentCount = 0; // Will change
+
+❌ Avoid:
+var maxItems = 10;
+var currentCount = 0;
+```
+
+</CodeGroup>
+
+### Module Exports
+
+Use ES6 module syntax:
+
+```javascript
+// Export
+export function renderMenu() { ... }
+export const formatPrice = (price) => { ... };
+export default ProductController;
+
+// Import
+import ProductController from './controllers/productController.js';
+import { renderMenu, formatPrice } from './utils/helpers.js';
+```
+
+### Error Handling
+
+Handle errors gracefully:
+
+```javascript
+✅ Correct:
+fetch('/api/products')
+  .then(response => {
+    if (!response.ok) {
+      throw new Error('Failed to fetch products');
+    }
+    return response.json();
+  })
+  .then(data => {
+    // Handle data
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    // Show user-friendly error message
+  });
+```
+
+### Comments
+
+Write clear, helpful comments:
+
+```javascript
+✅ Good Comments:
+// Check product category and assign appropriate data source
+if (typeOfProducts === "with-coffee") {
+  products = drinksWithCoffee;
+}
+
+// Format price to 2 decimal places for display
+const formattedPrice = price.toFixed(2);
+
+❌ Unnecessary Comments:
+// Set products to drinksWithCoffee
+products = drinksWithCoffee;
+
+// Convert to fixed
+const formattedPrice = price.toFixed(2);
+```
+
+## Bootstrap Integration
+
+### Using Bootstrap Classes
+
+Leverage Bootstrap 5 utilities:
+
+```html
+<!-- Grid System -->
+<div class="container">
+  <div class="row">
+    <div class="col-12 col-md-6 col-lg-4">...</div>
+  </div>
+</div>
+
+<!-- Spacing Utilities -->
+<div class="mb-4 p-3 mt-5">...</div>
+
+<!-- Display Utilities -->
+<div class="d-flex justify-content-between align-items-center">...</div>
+```
+
+### Custom Classes
+
+Add custom classes for project-specific styling:
+
+```html
+<!-- Combine Bootstrap with custom classes -->
+<div class="card h-100 product-card">
+  <div class="card-body">
+    <h6 class="card-title fw-bold">Product Name</h6>
+  </div>
+</div>
+```
+
+## Accessibility Standards
+
+### Alt Text
+
+Provide descriptive alt text:
+
+```html
+✅ Correct:
+<img src="/images/latte.webp" alt="Caramel latte with foam art">
+
+❌ Incorrect:
+<img src="/images/latte.webp" alt="image">
+<img src="/images/latte.webp">
+```
+
+### ARIA Labels
+
+Use ARIA attributes for interactive elements:
+
+```html
+<button 
+  aria-label="Add to cart"
+  data-product-id="123"
+>
+  <i class="bi bi-cart"></i>
+</button>
+```
+
+### Semantic Structure
+
+Maintain proper heading hierarchy:
+
+```html
+✅ Correct:
+<h1>Main Page Title</h1>
+<h2>Section Title</h2>
+<h3>Subsection Title</h3>
+
+❌ Incorrect:
+<h1>Main Page Title</h1>
+<h3>Section Title</h3>  <!-- Skipped h2 -->
+<h2>Subsection Title</h2>
+```
+
+## Performance Best Practices
+
+### Image Optimization
+
+- Use WebP format for better compression
+- Include width/height attributes
+- Use appropriate image sizes
+
+```html
+<img 
+  src="/public/images/index/hero.webp" 
+  alt="Coffee shop interior"
+  width="800"
+  height="600"
+  loading="lazy"
+>
+```
+
+### Script Loading
+
+Load scripts efficiently:
+
+```html
+<!-- Bootstrap at end of body -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Use type="module" for ES6 modules -->
+<script type="module" src="/src/js/utils/loadComponents.js"></script>
+```
+
+## Code Quality Checklist
+
+Before submitting a PR, verify:
+
+- [ ] File names use kebab-case
+- [ ] Variables and functions use camelCase
+- [ ] Classes use PascalCase
+- [ ] Constants use UPPER_SNAKE_CASE
+- [ ] No console.log statements (use console.error for errors only)
+- [ ] No commented-out code
+- [ ] Proper indentation (2 spaces)
+- [ ] Semantic HTML elements used
+- [ ] Alt text for all images
+- [ ] No inline styles
+- [ ] Bootstrap classes used appropriately
+- [ ] ES6+ features utilized
+- [ ] Code is properly commented
+- [ ] No lint errors
+
+## Common Mistakes to Avoid
+
+<Warning>
+**Don't:**
+- Mix naming conventions (e.g., camelCase in file names)
+- Use inline styles instead of CSS classes
+- Ignore responsive design
+- Leave console.log statements in production code
+- Create overly deep nesting (max 3-4 levels)
+- Use var instead of const/let
+- Skip error handling in promises
+- Hardcode values that should be constants
+</Warning>
+
+## Examples from the Codebase
+
+### Good Example: Component Loading
+
+```javascript
+// src/js/utils/loadComponents.js
+fetch('/src/components/header.html')
+  .then(response => response.text())
+  .then(html => {
+    document.getElementById('header-placeholder').innerHTML = html;
+  });
+```
+
+### Good Example: Menu Rendering
+
+```javascript
+// src/js/ui/menuProducts.js
+import { desserts, drinksWithCoffee, drinksWithoutCoffee } from "../db/db.js";
+
+function renderMenu() {
+  let products;
+  const typeOfProducts = document.querySelector("[data-category]").getAttribute('data-category');
+  
+  if (typeOfProducts === "with-coffee") {
+    products = drinksWithCoffee;
+  } else if (typeOfProducts === "without-coffee") {
+    products = drinksWithoutCoffee;
+  } else {
+    products = desserts;
+  }
+  
+  const contenedor = document.getElementById('products-container');
+  // ... rendering logic
+}
+
+renderMenu();
+```
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Contributing Guide" icon="code-pull-request" href="/development/contributing">
+    Learn about our PR process and team workflow
+  </Card>
+  <Card title="Development Setup" icon="terminal" href="/development/setup">
+    Set up your development environment
+  </Card>
+</CardGroup>

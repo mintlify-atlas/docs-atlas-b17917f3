@@ -1,0 +1,220 @@
+---
+title: Architecture Overview
+description: High-level architecture and technology stack of Lolo's Café web application
+---
+
+## Introduction
+
+Lolo's Café is a frontend-focused coffee shop web application built as an academic project by the Devsvelados team from Generation MX. The application provides customers with an interactive platform to explore the café's offerings, browse the menu, and manage orders.
+
+## Technology Stack
+
+The application is built using modern web technologies with a focus on simplicity and maintainability:
+
+### Frontend Technologies
+
+<CardGroup cols={2}>
+  <Card title="HTML5" icon="html5">
+    Semantic markup for structured content and accessibility
+  </Card>
+  <Card title="CSS3" icon="css3">
+    Modern styling with custom properties and responsive design
+  </Card>
+  <Card title="JavaScript (ES6+)" icon="js">
+    Vanilla JavaScript with ES6 modules for component-based architecture
+  </Card>
+  <Card title="Bootstrap 5" icon="bootstrap">
+    UI components and responsive grid system
+  </Card>
+</CardGroup>
+
+### Development Tools
+
+- **Figma** - Wireframes and design mockups
+- **Jira** - Task and bug management
+- **Git & GitHub** - Version control and collaboration
+- **Live Server** - Development environment
+
+## Architectural Pattern
+
+Lolo's Café follows a **modified MVC (Model-View-Controller)** pattern adapted for vanilla JavaScript:
+
+```mermaid
+graph TB
+    View[HTML Views] --> Controller[Controllers]
+    Controller --> Model[Data Models]
+    Controller --> Service[Services]
+    Service --> DB[(LocalStorage)]
+    Model --> Service
+    UI[UI Modules] --> View
+    Validator[Validators] --> Controller
+    Utils[Utilities] --> Controller
+```
+
+### Architecture Layers
+
+<Accordion title="Models Layer">
+  Defines data structures and business entities:
+  - `Product` - Base product class
+  - `DrinkProduct` - Extended class for beverages
+  - `DessertProduct` - Extended class for desserts
+  
+  Models are exported as ES6 classes and instantiated by controllers.
+</Accordion>
+
+<Accordion title="Controllers Layer">
+  Orchestrates business logic and data flow:
+  - `ProductsController` - Manages CRUD operations for products
+  - Handles creation, updating, deletion, and retrieval of products
+  - Coordinates between models and services
+  - Manages state persistence through services
+</Accordion>
+
+<Accordion title="Services Layer">
+  Handles data persistence and external integrations:
+  - `productService.js` - Form data extraction and processing
+  - `weatherService.js` - External weather API integration
+  - `db.js` - Static product data and database simulation
+  
+  Services abstract data access from controllers.
+</Accordion>
+
+<Accordion title="UI Layer">
+  Manages DOM manipulation and user interactions:
+  - `adminUI.js` - Admin dashboard interface
+  - `menuProducts.js` - Product display logic
+  - `cartManagerDesserts.js` - Shopping cart functionality
+  - `checkoutHandler.js` - Checkout process management
+  - `weatherHeroBannerUI.js` - Weather widget rendering
+  
+  UI modules keep presentation logic separate from business logic.
+</Accordion>
+
+<Accordion title="Validators Layer">
+  Ensures data integrity and user input validation:
+  - `validationLogin.js` - Login form validation
+  - `validationMenu.js` - Product form validation
+  - `validationContactDetails.js` - Contact form validation
+  - `authenticationLogin.js` - User authentication
+  - `encriptLogin.js` - Password encryption
+</Accordion>
+
+<Accordion title="Utils Layer">
+  Provides shared functionality across the application:
+  - `loadComponents.js` - Dynamic component loading
+  - `cartSync.js` - Cart synchronization across pages
+  - `currentDate.js` - Date/time utilities
+  - `adminMenu.js` - Admin navigation helpers
+</Accordion>
+
+## Data Flow
+
+The typical data flow in the application follows this pattern:
+
+1. **User Interaction** - User interacts with HTML views
+2. **UI Module** - UI modules capture events and update the DOM
+3. **Controller** - Controllers receive actions and orchestrate logic
+4. **Validator** - Input is validated before processing
+5. **Model** - Data is structured using model classes
+6. **Service** - Services persist data to localStorage
+7. **Response** - UI updates to reflect changes
+
+## Storage Strategy
+
+The application uses **localStorage** as its primary data persistence mechanism:
+
+- Product catalog stored with key `"products"`
+- Auto-incrementing IDs managed with key `"currentId"`
+- Cart data synchronized across sessions
+- User credentials stored securely (encrypted)
+
+<Warning>
+  LocalStorage is used for educational purposes. A production application should use a backend API with proper authentication and database storage.
+</Warning>
+
+## Component Architecture
+
+The application uses reusable HTML components loaded dynamically:
+
+- **Header** (`src/components/header.html`) - Navigation and branding
+- **Footer** (`src/components/footer.html`) - Site information and links
+- **Cart Modal** (`src/components/cart-modal.html`) - Shopping cart overlay
+- **Sidebar Navigation** (`src/components/sidebar-nav.html`) - Mobile navigation
+
+Components are loaded via the `loadComponents.js` utility on page initialization.
+
+## Styling Architecture
+
+CSS is organized using a modular structure:
+
+```
+src/styles/
+├── main.css              # Entry point, imports all modules
+├── base/
+│   ├── _variables.css    # CSS custom properties
+│   ├── _reset.css        # Normalize browser defaults
+│   └── _global.css       # Global styles
+├── layout/
+│   ├── _header.css       # Header component styles
+│   └── _footer.css       # Footer component styles
+├── components/
+│   ├── _buttons.css      # Button styles
+│   ├── _forms.css        # Form elements
+│   └── _utilities.css    # Utility classes
+└── pages/
+    ├── home.css          # Homepage styles
+    ├── menu.css          # Menu page styles
+    ├── admin.css         # Admin dashboard styles
+    └── ...               # Other page-specific styles
+```
+
+## Future Architecture Evolution
+
+<Info>
+  The project is planned to evolve into a full-stack application:
+  
+  - **Backend**: Java with Spring Boot
+  - **Database**: SQL (MySQL/PostgreSQL)
+  - **API**: RESTful architecture
+  - **Authentication**: JWT-based auth
+  - **Real-time Updates**: WebSocket integration
+</Info>
+
+## Key Design Decisions
+
+### Vanilla JavaScript Over Frameworks
+
+The team chose vanilla JavaScript to:
+- Strengthen fundamental JavaScript skills
+- Avoid framework overhead for a small application
+- Maintain full control over the codebase
+- Facilitate learning of core web concepts
+
+### Bootstrap for UI Components
+
+Bootstrap 5 was selected for:
+- Rapid prototyping capabilities
+- Built-in responsive design
+- Consistent component library
+- Reduced custom CSS development time
+
+### Module-Based Organization
+
+ES6 modules enable:
+- Clear separation of concerns
+- Reusable code components
+- Easier testing and maintenance
+- Better code organization
+
+## Next Steps
+
+Explore the detailed documentation:
+
+<CardGroup cols={2}>
+  <Card title="Project Structure" icon="folder-tree" href="/architecture/project-structure">
+    Detailed breakdown of directories and files
+  </Card>
+  <Card title="Data Models" icon="database" href="/architecture/data-models">
+    In-depth look at data structures and classes
+  </Card>
+</CardGroup>

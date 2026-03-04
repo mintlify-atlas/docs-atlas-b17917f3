@@ -1,0 +1,639 @@
+---
+title: Cart Management
+description: Shopping cart synchronization, localStorage persistence, and state management
+---
+
+## Overview
+
+The cart management system uses **localStorage** for persistence and **event delegation** for cross-page synchronization. It supports two cart states:
+
+- **Temporary Cart** (`carrito_temporal`) - Active shopping session
+- **Final Cart** (`carrito_final`) - Submitted cart at checkout
+
+**Location:** `~/workspace/source/src/js/utils/cartSync.js`
+
+---
+
+## Cart Data Structure
+
+Each cart item is stored as an object with the following properties:
+
+```javascript
+{
+  nombre: "Cappuccino",
+  precio: 55.00,
+  imagen: "data:image/png;base64,...",
+  cantidad: 2,
+  size: "Mediano",
+  temperatura: "Caliente",
+  leche: "Deslactosada",
+  extra: "Shot extra",
+  notas: "Sin azúcar por favor"
+}
+```
+
+<ParamField path="nombre" type="string" required>
+  Product name displayed in cart
+</ParamField>
+
+<ParamField path="precio" type="number" required>
+  Unit price (base + customizations)
+</ParamField>
+
+<ParamField path="imagen" type="string" required>
+  Product image URL or base64 data
+</ParamField>
+
+<ParamField path="cantidad" type="number" required>
+  Quantity ordered (default: 1)
+</ParamField>
+
+<ParamField path="size" type="string">
+  Size selection: "Chico", "Mediano", "Grande", "Rebanada", "Entero"
+</ParamField>
+
+<ParamField path="temperatura" type="string">
+  Temperature: "Caliente" or "Frío" (drinks only)
+</ParamField>
+
+<ParamField path="leche" type="string">
+  Milk type: "Entera", "Deslactosada", "Almendra" (drinks only)
+</ParamField>
+
+<ParamField path="extra" type="string">
+  Add-on selection or null (drinks only)
+</ParamField>
+
+<ParamField path="notas" type="string">
+  Customer notes or special instructions
+</ParamField>
+
+---
+
+## Core Functions
+
+### Cart Counter Sync
+
+#### updateCartCounterGlobal()
+
+Updates the cart badge counter in the header across all pages.
+
+```javascript ~/workspace/source/src/js/utils/cartSync.js
+function updateCartCounterGlobal() {
+    const cartData = localStorage.getItem('carrito_temporal');
+    const cart = cartData ? JSON.parse(cartData) : [];
+    const cartCountEl = document.getElementById('cartCount');
+    
+    if (cartCountEl) {
+        cartCountEl.innerText = cart.length;
+    }
+}
+```
+
+<Info>
+This function is called on:
+- Page load (`DOMContentLoaded`)
+- Storage changes (cross-tab sync)
+- After adding/removing items
+</Info>
+
+---
+
+### Cart Rendering
+
+#### renderCartModal()
+
+Renders cart items in the modal sidebar with dynamic HTML generation.
+
+```javascript ~/workspace/source/src/js/utils/cartSync.js
+function renderCartModal() {
+    const cartData = localStorage.getItem('carrito_temporal');
+    const cart = cartData ? JSON.parse(cartData) : [];
+    const cartItems = document.getElementById('cartItems');
+    const cartTotal = document.getElementById('cartTotal');
+    
+    if (!cartItems || !cartTotal) return;
+
+    cartItems.innerHTML = '';
+    let totalGeneral = 0;
+
+    cart.forEach((item, index) => {
+        const subtotal = item.precio * item.cantidad;
+        totalGeneral += subtotal;
+
+        const detalles = [
+            item.size,
+            item.temperatura,
+            item.leche,
+            item.extra
+        ].filter(v => v && v.trim() !== '' && v !== 'Sin extras');
+
+        cartItems.innerHTML += `
+        <div class="d-flex align-items-center gap-3 border-bottom pb-3">
+            <img src="${item.imagen}" alt="${item.nombre}" 
+                 style="width: 65px; height: 65px; object-fit: contain;" 
+                 class="bg-light rounded">
+            
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <strong class="d-block">${item.nombre}</strong>
+                        <div class="small text-muted">
+                            ${detalles.length ? detalles.join(' · ') : 'Porción'} · x${item.cantidad}
+                        </div>
+                        ${item.notas ? `<div class="small text-info mt-1 italic">"${item.notas}"</div>` : ''}
+                    </div>
+                    <button class="btn btn-sm text-danger p-0" data-remove-index="${index}">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+                <div class="fw-bold mt-1">$${subtotal.toFixed(2)}</div>
+            </div>
+        </div>
+        `;
+    });
+
+    cartTotal.innerText = `$${totalGeneral.toFixed(2)}`;
+}
+```
+
+<Tabs>
+  <Tab title="Features">
+    - **Dynamic pricing:** Calculates subtotals per item
+    - **Detail filtering:** Only shows relevant customizations
+    - **Notes display:** Shows customer notes in italics
+    - **Remove buttons:** Each item has a delete button
+    - **Total calculation:** Sum of all subtotals
+  </Tab>
+  
+  <Tab title="Detail Rendering">
+    Details are filtered to exclude empty/default values:
+    ```javascript
+    const detalles = [
+        item.size,
+        item.temperatura,
+        item.leche,
+        item.extra
+    ].filter(v => v && v.trim() !== '' && v !== 'Sin extras');
+    ```
+    
+    Displayed as: `Mediano · Caliente · Deslactosada · x2`
+  </Tab>
+</Tabs>
+
+---
+
+### Event Listeners
+
+#### attachCartButtonListener()
+
+Opens the cart modal when clicking the cart icon.
+
+```javascript ~/workspace/source/src/js/utils/cartSync.js
+function attachCartButtonListener() {
+    const btnOpenCart = document.getElementById('btnOpenCart');
+    if (btnOpenCart) {
+        btnOpenCart.addEventListener('click', (e) => {
+            e.preventDefault();
+            const modalCarritoEl = document.getElementById('modalCarrito');
+            if (modalCarritoEl) {
+                renderCartModal();
+                bootstrap.Modal.getOrCreateInstance(modalCarritoEl).show();
+            }
+        });
+    }
+}
+```
+
+---
+
+#### attachModalShowListener()
+
+Re-renders cart when modal is shown (ensures fresh data).
+
+```javascript ~/workspace/source/src/js/utils/cartSync.js
+function attachModalShowListener() {
+    const modalCarrito = document.getElementById('modalCarrito');
+    if (modalCarrito) {
+        modalCarrito.addEventListener('show.bs.modal', () => {
+            renderCartModal();
+        });
+    }
+}
+```
+
+<Note>
+Both listeners use delayed attachment with `setTimeout(500)` to ensure components are loaded.
+</Note>
+
+---
+
+## Event Delegation Handlers
+
+### Remove Item from Cart
+
+Handles click events on delete buttons using data attributes.
+
+```javascript ~/workspace/source/src/js/utils/cartSync.js
+document.addEventListener('click', (e) => {
+    const removeBtn = e.target.closest('[data-remove-index]');
+    if (removeBtn) {
+        e.preventDefault();
+        const cartData = localStorage.getItem('carrito_temporal');
+        const cart = cartData ? JSON.parse(cartData) : [];
+        const idx = Number(removeBtn.getAttribute('data-remove-index'));
+        if (!Number.isNaN(idx)) {
+            cart.splice(idx, 1);
+            localStorage.setItem('carrito_temporal', JSON.stringify(cart));
+            updateCartCounterGlobal();
+            renderCartModal();
+        }
+    }
+});
+```
+
+<Steps>
+  <Step title="Find Button">
+    Uses `closest('[data-remove-index]')` for event delegation
+  </Step>
+  
+  <Step title="Get Index">
+    Reads `data-remove-index` attribute from button
+  </Step>
+  
+  <Step title="Update Cart">
+    Removes item using `splice()` and saves to localStorage
+  </Step>
+  
+  <Step title="Refresh UI">
+    Updates counter and re-renders cart modal
+  </Step>
+</Steps>
+
+---
+
+### Finalize Order
+
+Handles checkout button click to transition from temporary to final cart.
+
+```javascript ~/workspace/source/src/js/utils/cartSync.js
+document.addEventListener('click', (e) => {
+    const finalizeBtn = e.target.closest('#btnFinalizarPedido');
+    if (finalizeBtn) {
+        e.preventDefault();
+        
+        const cartData = localStorage.getItem('carrito_temporal');
+        const cart = cartData ? JSON.parse(cartData) : [];
+        
+        if (cart.length === 0) {
+            alert("Agrega al menos un producto para continuar.");
+            return;
+        }
+        
+        // Save cart as final and clear temporary cart
+        localStorage.setItem('carrito_final', JSON.stringify(cart));
+        localStorage.removeItem('carrito_temporal');
+        updateCartCounterGlobal();
+        
+        // Redirect to delivery method
+        window.location.href = '/menu/delivery-method.html';
+    }
+});
+```
+
+<Warning>
+Validates that cart has at least one item before proceeding to checkout.
+</Warning>
+
+---
+
+## Cross-Tab Synchronization
+
+Automatically syncs cart state across browser tabs.
+
+```javascript ~/workspace/source/src/js/utils/cartSync.js
+window.addEventListener('storage', (e) => {
+    if (e.key === 'carrito_temporal') {
+        updateCartCounterGlobal();
+    }
+});
+```
+
+<Info>
+The `storage` event fires when localStorage is modified in another tab/window, keeping all instances in sync.
+</Info>
+
+---
+
+## Cart Manager (Desserts)
+
+**Location:** `~/workspace/source/src/js/ui/cartManagerDesserts.js`
+
+Provides extended cart functionality for product modals.
+
+### Adding Items to Cart
+
+```javascript ~/workspace/source/src/js/ui/cartManagerDesserts.js
+document.addEventListener('click', (e) => {
+    const addBtn = e.target.closest('#btnAgregarCarrito');
+    if (!addBtn) return;
+
+    e.preventDefault();
+    const modal = addBtn.closest('.modal');
+
+    // Collect product data
+    const nombre = safeText(modal.querySelector('#modalTitle')) || 'Producto';
+    const imagen = modal.querySelector('#modalImg')?.src || '';
+    const cantidad = parseInt(modal.querySelector('#input-cantidad')?.value) || 1;
+
+    // Calculate price from modal total
+    const totalText = safeText(modal.querySelector('#modal-total-dinamico')) || '$ 0.00';
+    const totalCalculado = Number(totalText.replace(/[^0-9.]/g, '')) || 0;
+    const precio = totalCalculado / cantidad;
+
+    // Get customizations
+    const sizeLabel = modal.querySelector('input[name="size"]:checked')
+        ?.nextElementSibling?.innerText || '';
+    const notas = modal.querySelector('textarea')?.value || '';
+    const temperatura = modal.querySelector('input[name="temp"]:checked')
+        ?.nextElementSibling?.innerText || null;
+    const leche = modal.querySelector('input[name="milk"]:checked')
+        ?.nextElementSibling?.innerText || null;
+    const extra = modal.querySelector('input[name="extra"]:checked')
+        ?.nextElementSibling?.innerText || null;
+
+    const producto = {
+        nombre, precio, imagen, cantidad,
+        size: sizeLabel, temperatura, leche, extra, notas
+    };
+
+    // Merge duplicates or add new
+    const existente = cart.find(item =>
+        item.nombre === producto.nombre &&
+        item.size === producto.size &&
+        item.temperatura === producto.temperatura &&
+        item.leche === producto.leche &&
+        item.extra === producto.extra &&
+        item.notas === producto.notas
+    );
+
+    if (existente) {
+        existente.cantidad += producto.cantidad;
+    } else {
+        cart.push(producto);
+    }
+
+    saveCartToStorage();
+    renderCart();
+
+    // Close product modal and open cart
+    bootstrap.Modal.getOrCreateInstance(modal).hide();
+    const modalCarritoEl = document.getElementById('modalCarrito');
+    if (modalCarritoEl) bootstrap.Modal.getOrCreateInstance(modalCarritoEl).show();
+});
+```
+
+<Tabs>
+  <Tab title="Data Collection">
+    Extracts product data from modal elements:
+    - `#modalTitle` - Product name
+    - `#modalImg` - Product image
+    - `#input-cantidad` - Quantity
+    - `#modal-total-dinamico` - Calculated total price
+  </Tab>
+  
+  <Tab title="Duplicate Detection">
+    Merges items with identical:
+    - Name
+    - Size
+    - Temperature
+    - Milk type
+    - Extras
+    - Notes
+    
+    If match found, increases quantity instead of adding new item.
+  </Tab>
+  
+  <Tab title="Modal Flow">
+    1. Closes product selection modal
+    2. Opens cart modal automatically
+    3. Shows updated cart with new item
+  </Tab>
+</Tabs>
+
+---
+
+## Helper Functions
+
+### safeText(el)
+
+Safely extracts text content from elements.
+
+```javascript
+function safeText(el) {
+    return el ? el.innerText.trim() : '';
+}
+```
+
+### updateCartCount()
+
+Updates cart badge counter (used internally).
+
+```javascript
+function updateCartCount() {
+    const countEl = document.getElementById('cartCount');
+    if (countEl) {
+        countEl.innerText = cart.length;
+    }
+}
+```
+
+### saveCartToStorage()
+
+Persists cart array to localStorage.
+
+```javascript
+function saveCartToStorage() {
+    localStorage.setItem('carrito_temporal', JSON.stringify(cart));
+}
+```
+
+### loadCartFromStorage()
+
+Loads cart from localStorage on page load.
+
+```javascript
+function loadCartFromStorage() {
+    const stored = localStorage.getItem('carrito_temporal');
+    return stored ? JSON.parse(stored) : [];
+}
+```
+
+---
+
+## Initialization Flow
+
+```mermaid
+graph TD
+    A[Page Load] --> B[DOMContentLoaded]
+    B --> C[updateCartCounterGlobal]
+    C --> D[Wait 500ms]
+    D --> E[attachCartButtonListener]
+    D --> F[attachModalShowListener]
+    G[User Adds Item] --> H[saveCartToStorage]
+    H --> I[updateCartCounterGlobal]
+    H --> J[renderCartModal]
+    K[Storage Event] --> C
+```
+
+<Steps>
+  <Step title="DOM Ready">
+    Fires `DOMContentLoaded` and updates initial counter
+  </Step>
+  
+  <Step title="Delayed Attachment">
+    Waits 500ms for components to load, then attaches listeners
+  </Step>
+  
+  <Step title="Event Delegation">
+    Global click handler manages all cart interactions
+  </Step>
+  
+  <Step title="Cross-Tab Sync">
+    Storage events trigger counter updates in other tabs
+  </Step>
+</Steps>
+
+---
+
+## Usage Examples
+
+### Accessing Cart Data
+
+```javascript
+// Get current cart
+const cartData = localStorage.getItem('carrito_temporal');
+const cart = cartData ? JSON.parse(cartData) : [];
+
+console.log(`Cart has ${cart.length} items`);
+
+// Calculate total
+const total = cart.reduce((sum, item) => {
+    return sum + (item.precio * item.cantidad);
+}, 0);
+
+console.log(`Total: $${total.toFixed(2)}`);
+```
+
+### Manually Adding Items
+
+```javascript
+const newItem = {
+    nombre: "Americano",
+    precio: 40.00,
+    imagen: "/images/americano.jpg",
+    cantidad: 1,
+    size: "Chico",
+    temperatura: "Caliente",
+    leche: null,
+    extra: null,
+    notas: ""
+};
+
+// Get cart
+const cartData = localStorage.getItem('carrito_temporal');
+const cart = cartData ? JSON.parse(cartData) : [];
+
+// Add item
+cart.push(newItem);
+
+// Save and update UI
+localStorage.setItem('carrito_temporal', JSON.stringify(cart));
+updateCartCounterGlobal();
+```
+
+### Clearing Cart
+
+```javascript
+// Clear temporary cart
+localStorage.removeItem('carrito_temporal');
+updateCartCounterGlobal();
+
+// Or clear both carts
+localStorage.removeItem('carrito_temporal');
+localStorage.removeItem('carrito_final');
+```
+
+---
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Always Parse Safely" icon="shield">
+    Use try-catch when parsing localStorage:
+    ```javascript
+    try {
+        const cart = JSON.parse(localStorage.getItem('carrito_temporal'));
+    } catch (e) {
+        const cart = [];
+    }
+    ```
+  </Card>
+  
+  <Card title="Validate Before Checkout" icon="check">
+    Always verify cart has items:
+    ```javascript
+    if (cart.length === 0) {
+        alert("Cart is empty");
+        return;
+    }
+    ```
+  </Card>
+  
+  <Card title="Use Event Delegation" icon="hand-pointer">
+    Attach listeners to document for dynamic elements
+  </Card>
+  
+  <Card title="Delay Component Access" icon="clock">
+    Use `setTimeout()` when components load asynchronously
+  </Card>
+</CardGroup>
+
+---
+
+## Storage Schema
+
+<Tabs>
+  <Tab title="carrito_temporal">
+    Active shopping session (JSON array)
+    
+    ```json
+    [
+      {
+        "nombre": "Cappuccino",
+        "precio": 55,
+        "imagen": "data:image/png;base64,...",
+        "cantidad": 2,
+        "size": "Mediano",
+        "temperatura": "Caliente",
+        "leche": "Deslactosada",
+        "extra": "Shot extra",
+        "notas": "Sin azúcar"
+      }
+    ]
+    ```
+  </Tab>
+  
+  <Tab title="carrito_final">
+    Submitted cart at checkout (JSON array)
+    
+    Same structure as `carrito_temporal`, created when user clicks "Finalizar pedido"
+  </Tab>
+</Tabs>
+
+---
+
+## Related Documentation
+
+- [UI Components](/components/ui-components) - Cart modal structure
+- [Product System](/components/product-system) - Product data models

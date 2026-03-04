@@ -1,0 +1,200 @@
+---
+title: "Development Environment Setup"
+description: "Set up your local development environment for Lolo's Café"
+---
+
+## Prerequisites
+
+Before you start developing for Lolo's Café, ensure you have the following tools installed:
+
+- **Web Browser** - Modern browser (Chrome, Firefox, Safari, or Edge)
+- **Code Editor** - VS Code (recommended) or any text editor of your choice
+- **Live Server** - For hot-reloading during development (optional but recommended)
+- **Git** - For version control and collaboration
+- **GitHub Account** - For accessing the repository and submitting pull requests
+
+## Installation
+
+### 1. Clone the Repository
+
+Fork or clone the repository to your local machine:
+
+<CodeGroup>
+
+```bash HTTPS
+git clone https://github.com/Antonio-Amaro/proyecto-lolos-cafe.git
+cd proyecto-lolos-cafe
+```
+
+```bash SSH
+git clone git@github.com:Antonio-Amaro/proyecto-lolos-cafe.git
+cd proyecto-lolos-cafe
+```
+
+</CodeGroup>
+
+### 2. Set Up VS Code Live Server (Recommended)
+
+For the best development experience, we recommend using Live Server:
+
+1. Open VS Code
+2. Install the "Live Server" extension by Ritwick Dey
+3. Open the project folder in VS Code
+4. Right-click on `index.html` and select "Open with Live Server"
+
+<Note>
+Live Server provides automatic page reloading when you make changes to HTML, CSS, or JavaScript files, significantly improving your development workflow.
+</Note>
+
+### 3. Alternative: Open Directly in Browser
+
+If you prefer not to use Live Server:
+
+1. Navigate to the project directory
+2. Open `index.html` in your web browser
+3. Manually refresh the page after making changes
+
+<Warning>
+When opening files directly in the browser, some features may not work due to CORS restrictions. Using Live Server or a local web server is strongly recommended.
+</Warning>
+
+## Project Structure
+
+Understand the organization of the Lolo's Café codebase:
+
+```
+proyecto-lolos-cafe/
+├── index.html              # Main entry point
+├── UI/                     # Public-facing pages
+│   ├── about-us.html
+│   ├── contact.html
+│   ├── faqs.html
+│   ├── menu.html
+│   ├── account.html
+│   ├── privacy-policy.html
+│   └── template.html
+├── admin/                  # Admin panel pages
+│   ├── dashboard.html
+│   ├── products.html
+│   ├── orders.html
+│   ├── users.html
+│   └── configuration.html
+├── signup/                 # User registration
+│   └── signup.html
+├── login/                  # User authentication
+├── menu/                   # Menu category pages
+├── src/                    # Source code
+│   ├── components/         # Reusable HTML components
+│   │   ├── header.html
+│   │   ├── footer.html
+│   │   ├── sidebar-nav.html
+│   │   └── cart-modal.html
+│   ├── js/                 # JavaScript modules
+│   │   ├── admin/          # Admin functionality
+│   │   ├── controllers/    # Business logic controllers
+│   │   ├── db/             # Data and mock database
+│   │   ├── models/         # Data models
+│   │   ├── services/       # API and external services
+│   │   ├── ui/             # UI rendering and interactions
+│   │   ├── utils/          # Utility functions
+│   │   └── validators/     # Form validation logic
+│   └── styles/             # CSS stylesheets
+│       ├── base/           # Base styles and variables
+│       ├── components/     # Component-specific styles
+│       ├── layout/         # Layout styles (header, footer)
+│       ├── pages/          # Page-specific styles
+│       └── main.css        # Main stylesheet entry
+└── public/                 # Static assets
+    ├── images/             # Image assets organized by page
+    ├── logos/              # Brand logos
+    └── icons/              # Icon files
+```
+
+## Architecture Overview
+
+### Component-Based Structure
+
+Lolo's Café uses a component-based architecture where common elements are loaded dynamically:
+
+```javascript
+// Example from src/js/utils/loadComponents.js
+fetch('/src/components/header.html')
+    .then(response => response.text())
+    .then(html => {
+        document.getElementById('header-placeholder').innerHTML = html;
+    });
+```
+
+Pages include placeholder elements that are populated with component HTML at runtime.
+
+### Module System
+
+JavaScript code is organized using ES6 modules:
+
+- **Models** - Define data structures (e.g., `Product.js`)
+- **Services** - Handle external integrations (e.g., `weatherService.js`, `productService.js`)
+- **Controllers** - Manage business logic (e.g., `productController.js`)
+- **UI** - Handle DOM manipulation and user interactions
+- **Utils** - Provide shared utility functions
+- **Validators** - Validate and sanitize user input
+
+### Styling Organization
+
+CSS follows a modular approach:
+
+- **Base** - Variables, resets, and global styles
+- **Components** - Reusable component styles (buttons, cards, forms)
+- **Layout** - Structural elements (header, footer)
+- **Pages** - Page-specific styles
+
+## Technology Stack
+
+### Frontend
+
+- **HTML5** - Semantic markup
+- **CSS3** - Modern styling with custom properties
+- **JavaScript (ES6+)** - Module-based architecture
+- **Bootstrap 5** - UI components and responsive grid
+
+### Design & Planning
+
+- **Figma** - Wireframes and design mockups
+- **Jira** - Task management and bug tracking
+
+### Version Control
+
+- **Git** - Distributed version control
+- **GitHub** - Repository hosting and collaboration
+
+## Future Technologies
+
+The project is planned to evolve with:
+
+- **Backend**: Java with Spring Boot
+- **Database**: SQL (MySQL or PostgreSQL)
+- **Features**: Order management system, admin panel, CRUD operations
+
+<Note>
+This is currently a **frontend-only** project. Backend integration is planned for future development phases.
+</Note>
+
+## Development Workflow
+
+Once your environment is set up:
+
+1. Create a new branch for your feature (see [Contributing Guide](/development/contributing))
+2. Make your changes using your code editor
+3. Test locally using Live Server
+4. Follow [Coding Standards](/development/coding-standards)
+5. Submit a pull request when ready
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Contributing Guidelines" icon="code-pull-request" href="/development/contributing">
+    Learn about our branch workflow, PR process, and team collaboration
+  </Card>
+  <Card title="Coding Standards" icon="code" href="/development/coding-standards">
+    Follow our naming conventions and code style guidelines
+  </Card>
+</CardGroup>
